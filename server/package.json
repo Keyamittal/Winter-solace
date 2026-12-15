@@ -1,0 +1,11 @@
+{
+  "name": "solace-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SOLACE Winter Assistance & Intergenerational Connection API",
+  "scripts": {
+    "start": "node index.mjs",
+    "dev": "node --watch index.mjs"
+  }
+}
