@@ -2,80 +2,66 @@ import { useState } from "react";
 import { ROLE_PATHS } from "../data/roles";
 import { AuthContext } from "../hooks/useAuth";
 
-const ACTIVE_ROLE_KEY = "solace_active_role_v1";
-const PROFILES_KEY = "solace_profiles_v1";
+const ACTIVE_ROLE_KEY = "solace_active_role_v2";
+const ACTIVE_USER_KEY = "solace_active_user_v2";
+const USERS_KEY = "solace_users_v2";
+const CONNECTIONS_KEY = "solace_connections_v2";
 
-function buildInitialProfiles() {
-  const map = {};
-  for (const r of ROLE_PATHS) {
-    map[r.key] = {
-      id: r.id,
-      displayName: r.defaultName,
-      role: r.role,
-      roleLabel: r.roleLabel,
-      homePath: r.homePath,
-      language: r.language,
-      privacySettings: { ...r.privacySettings },
-    };
-  }
-  return map;
-}
-
-function loadSavedProfiles() {
-  const defaults = buildInitialProfiles();
+function loadJson(key, fallback) {
   try {
-    const raw = localStorage.getItem(PROFILES_KEY);
-    if (!raw) return defaults;
-    const parsed = JSON.parse(raw);
-    const merged = { ...defaults };
-    for (const r of ROLE_PATHS) {
-      if (parsed && parsed[r.key]) {
-        merged[r.key] = {
-          ...defaults[r.key],
-          ...parsed[r.key],
-          id: r.id,
-          role: r.role,
-          roleLabel: r.roleLabel,
-          homePath: r.homePath,
-          privacySettings: {
-            ...defaults[r.key].privacySettings,
-            ...(parsed[r.key].privacySettings || {}),
-          },
-        };
-      }
-    }
-    return merged;
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
   } catch {
-    return defaults;
+    return fallback;
   }
 }
 
-function loadSavedRoleKey() {
+function saveJson(key, value) {
   try {
-    const saved = localStorage.getItem(ACTIVE_ROLE_KEY);
-    if (saved && ROLE_PATHS.some((r) => r.key === saved)) {
-      return saved;
-    }
-    return null;
+    localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    return null;
+    // ignore storage errors
   }
+}
+
+function makeId(prefix) {
+  return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
 }
 
 export function AuthProvider({ children }) {
-  const [profiles, setProfiles] = useState(loadSavedProfiles);
-  const [activeRoleKey, setActiveRoleKey] = useState(loadSavedRoleKey);
-
-  const activeRole = ROLE_PATHS.find((r) => r.key === activeRoleKey) || null;
-  const user = activeRoleKey ? profiles[activeRoleKey] || null : null;
-
-  const persistProfiles = (next) => {
-    setProfiles(next);
+  const [allUsers, setAllUsers] = useState(() => loadJson(USERS_KEY, []));
+  const [activeUserId, setActiveUserId] = useState(() => {
     try {
-      localStorage.setItem(PROFILES_KEY, JSON.stringify(next));
+      return localStorage.getItem(ACTIVE_USER_KEY) || null;
     } catch {
-      // ignore storage errors
+      return null;
     }
+  });
+  const [activeRoleKey, setActiveRoleKey] = useState(() => {
+    try {
+      const saved = localStorage.getItem(ACTIVE_ROLE_KEY);
+      return saved && ROLE_PATHS.some((r) => r.key === saved) ? saved : null;
+    } catch {
+      return null;
+    }
+  });
+  const [connections, setConnections] = useState(() =>
+    loadJson(CONNECTIONS_KEY, [])
+  );
+
+  const user = allUsers.find((u) => u.id === activeUserId) || null;
+  const effectiveRoleKey = activeRoleKey || user?.role || null;
+  const activeRole =
+    ROLE_PATHS.find((r) => r.key === effectiveRoleKey) || null;
+
+  const persistUsers = (next) => {
+    setAllUsers(next);
+    saveJson(USERS_KEY, next);
+  };
+
+  const persistConnections = (next) => {
+    setConnections(next);
+    saveJson(CONNECTIONS_KEY, next);
   };
 
   const selectRole = (roleKey) => {
@@ -99,47 +85,103 @@ export function AuthProvider({ children }) {
     }
   };
 
-  const signInAs = (account) => {
-    if (!account) return;
-    const roleObj =
-      ROLE_PATHS.find((r) => r.key === account.role) ||
-      ROLE_PATHS.find((r) => r.id === account.id);
-    if (!roleObj) return;
+  const createAccount = ({
+    displayName,
+    age,
+    role,
+    isElder: preferredElder,
+    generalArea,
+    language,
+    bio,
+  }) => {
+    const numericAge = Number(age);
+    const isElder =
+      typeof preferredElder === "boolean"
+        ? preferredElder
+        : role === "elder";
+    const chosenRole = isElder
+      ? "elder"
+      : role && role !== "elder"
+        ? role
+        : "donor";
+    const roleMeta = ROLE_PATHS.find((r) => r.key === chosenRole) || ROLE_PATHS[0];
 
-    const nextProfiles = {
-      ...profiles,
-      [roleObj.key]: {
-        ...profiles[roleObj.key],
-        ...account,
-        id: roleObj.id,
-        role: roleObj.role,
-        roleLabel: roleObj.roleLabel,
-        homePath: roleObj.homePath,
-      },
+    const newUser = {
+      id: makeId("usr"),
+      displayName: (displayName || "").trim(),
+      age: Number.isFinite(numericAge) && numericAge > 0 ? numericAge : null,
+      isElder,
+      generation: isElder ? "elder" : "young",
+      role: roleMeta.key,
+      roleLabel: roleMeta.roleLabel,
+      homePath: roleMeta.homePath,
+      generalArea: (generalArea || "North Ward").trim(),
+      language: (language || "English").trim(),
+      bio: (bio || "").trim(),
+      privacySettings: { ...roleMeta.privacySettings },
+      createdAt: new Date().toISOString(),
     };
-    persistProfiles(nextProfiles);
-    setActiveRoleKey(roleObj.key);
+
+    const nextUsers = [newUser, ...allUsers];
+    persistUsers(nextUsers);
+    setActiveUserId(newUser.id);
+    setActiveRoleKey(newUser.role);
     try {
-      localStorage.setItem(ACTIVE_ROLE_KEY, roleObj.key);
+      localStorage.setItem(ACTIVE_USER_KEY, newUser.id);
+      localStorage.setItem(ACTIVE_ROLE_KEY, newUser.role);
     } catch {
       // ignore
     }
+    return newUser;
+  };
+
+  const switchUser = (userId) => {
+    const found = allUsers.find((u) => u.id === userId);
+    if (!found) return null;
+    setActiveUserId(found.id);
+    setActiveRoleKey(found.role);
+    try {
+      localStorage.setItem(ACTIVE_USER_KEY, found.id);
+      localStorage.setItem(ACTIVE_ROLE_KEY, found.role);
+    } catch {
+      // ignore
+    }
+    return found;
+  };
+
+  const signInAs = (account) => {
+    if (!account) return;
+    if (account.id && allUsers.some((u) => u.id === account.id)) {
+      switchUser(account.id);
+      return;
+    }
+    createAccount(account);
   };
 
   const updateActiveProfile = (patch) => {
-    if (!activeRoleKey || !profiles[activeRoleKey]) return;
-    const current = profiles[activeRoleKey];
-    const nextProfiles = {
-      ...profiles,
-      [activeRoleKey]: {
-        ...current,
+    if (!user) return;
+    const nextUsers = allUsers.map((u) => {
+      if (u.id !== user.id) return u;
+      const nextAge =
+        patch.age !== undefined
+          ? patch.age === null || patch.age === ""
+            ? null
+            : Number(patch.age)
+          : u.age;
+      const isElder =
+        typeof patch.isElder === "boolean" ? patch.isElder : u.isElder;
+      return {
+        ...u,
         ...patch,
+        age: Number.isFinite(nextAge) && nextAge > 0 ? nextAge : null,
+        isElder,
+        generation: isElder ? "elder" : "young",
         privacySettings: patch.privacySettings
-          ? { ...current.privacySettings, ...patch.privacySettings }
-          : current.privacySettings,
-      },
-    };
-    persistProfiles(nextProfiles);
+          ? { ...u.privacySettings, ...patch.privacySettings }
+          : u.privacySettings,
+      };
+    });
+    persistUsers(nextUsers);
   };
 
   const updatePrivacy = (patch) => {
@@ -155,24 +197,85 @@ export function AuthProvider({ children }) {
     updateActiveProfile({ displayName: clean });
   };
 
+  const sendConnectionRequest = (toId, preferredTime = "") => {
+    if (!user || !toId || user.id === toId) return null;
+    const existing = connections.find(
+      (c) =>
+        (c.fromId === user.id && c.toId === toId) ||
+        (c.fromId === toId && c.toId === user.id)
+    );
+    if (existing) return existing;
+
+    const newConn = {
+      id: makeId("conn"),
+      fromId: user.id,
+      toId,
+      preferredTime: (preferredTime || "").trim(),
+      status: "pending",
+      messages: [],
+      createdAt: new Date().toISOString(),
+    };
+    persistConnections([newConn, ...connections]);
+    return newConn;
+  };
+
+  const respondToConnection = (connId, action) => {
+    if (action === "decline") {
+      persistConnections(connections.filter((c) => c.id !== connId));
+      return;
+    }
+    const next = connections.map((c) =>
+      c.id === connId ? { ...c, status: "accepted" } : c
+    );
+    persistConnections(next);
+  };
+
+  const sendMessage = (connId, text) => {
+    const clean = (text || "").trim();
+    if (!user || !connId || !clean) return;
+    const msg = {
+      id: makeId("msg"),
+      senderId: user.id,
+      senderName: user.displayName,
+      text: clean,
+      createdAt: new Date().toISOString(),
+    };
+    const next = connections.map((c) =>
+      c.id === connId ? { ...c, messages: [...(c.messages || []), msg] } : c
+    );
+    persistConnections(next);
+  };
+
   const signOut = () => {
+    setActiveUserId(null);
     clearRole();
+    try {
+      localStorage.removeItem(ACTIVE_USER_KEY);
+    } catch {
+      // ignore
+    }
   };
 
   return (
     <AuthContext.Provider
       value={{
         user,
+        allUsers,
+        connections,
         activeRole,
-        activeRoleKey,
-        profiles,
+        activeRoleKey: effectiveRoleKey,
         rolePaths: ROLE_PATHS,
         selectRole,
         clearRole,
+        createAccount,
+        switchUser,
         signInAs,
         updateProfile: updateActiveProfile,
         updatePrivacy,
         updateDisplayName,
+        sendConnectionRequest,
+        respondToConnection,
+        sendMessage,
         signOut,
       }}
     >

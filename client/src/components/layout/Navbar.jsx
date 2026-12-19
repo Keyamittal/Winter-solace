@@ -1,9 +1,5 @@
 import { useState } from "react";
-import {
-  Menu,
-  X,
-  UserCheck,
-} from "lucide-react";
+import { Menu, X, UserCheck } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import WinterGarland from "../common/WinterGarland";
@@ -49,33 +45,38 @@ export default function Navbar() {
   const activeRole = auth?.activeRole;
 
   const isStartPage = location.pathname === "/";
-  const navLinks =
-    !activeRole || isStartPage
+  const isImpactPage = location.pathname === "/impact";
+  const navLinks = isImpactPage
+    ? [
+        { to: "/", label: "Dashboard" },
+        { to: "/impact", label: "Our Impact" },
+      ]
+    : !activeRole || isStartPage
       ? ROLE_NAV_LINKS.default
       : ROLE_NAV_LINKS[activeRole.key] || ROLE_NAV_LINKS.default;
 
   return (
-    <header className="w-full bg-[#FBF8F3]/95 backdrop-blur-sm sticky top-0 z-50 border-b border-[#E5DDD0]">
+    <header className="w-full bg-[#0E1E2B]/95 backdrop-blur-sm sticky top-0 z-50 border-b border-[#8FB7D6]/20">
       <nav
         aria-label="Primary navigation"
-        className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-4 flex items-center justify-between gap-4"
+        className="relative max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-4 flex items-center justify-between gap-4"
       >
         {/* Logo */}
         <Link to="/" className="flex items-center gap-3 shrink-0">
           <SolaceLogo size={44} />
 
           <div>
-            <span className="block text-2xl font-bold tracking-[0.12em] text-[#1D2D35] leading-none">
+            <span className="block text-2xl font-bold tracking-[0.12em] text-[#EEF5FB] leading-none">
               SOLACE
             </span>
-            <span className="block text-[11px] tracking-[0.14em] uppercase text-[#5C6468] mt-1 font-medium">
+            <span className="block text-[11px] tracking-[0.14em] uppercase text-[#A9CBE4] mt-1 font-medium">
               Where every heart finds warmth.
             </span>
           </div>
         </Link>
 
-        {/* Role-Adaptive Navigation Links */}
-        <div className="hidden lg:flex items-center gap-6 xl:gap-7 text-[15px] font-medium text-[#1D2D35]">
+        {/* Role-Adaptive Navigation Links (truly centered) */}
+        <div className="hidden lg:flex lg:absolute lg:left-1/2 lg:-translate-x-1/2 items-center gap-6 xl:gap-7 text-[15px] font-medium text-[#DCEAF5]">
           {navLinks.map((link) => {
             const isActive = location.pathname === link.to;
             return (
@@ -84,8 +85,8 @@ export default function Navbar() {
                 to={link.to}
                 className={`whitespace-nowrap transition-colors py-1 ${
                   isActive
-                    ? "text-[#B85D3B] font-semibold"
-                    : "hover:text-[#B85D3B]"
+                    ? "text-[#8EC2E6] font-semibold"
+                    : "text-[#DCEAF5] hover:text-[#8EC2E6]"
                 }`}
               >
                 {link.label}
@@ -98,14 +99,14 @@ export default function Navbar() {
         <div className="hidden md:flex items-center gap-3 shrink-0">
           <Link
             to="/login"
-            className="inline-flex items-center gap-2 text-[15px] font-semibold text-[#1D2D35] hover:text-[#B85D3B] transition-colors whitespace-nowrap px-3.5 py-2 rounded-full hover:bg-[#F3ECE1]"
+            className="inline-flex items-center gap-2 text-[15px] font-semibold text-[#EEF5FB] hover:text-[#8EC2E6] transition-colors whitespace-nowrap px-3.5 py-2 rounded-full hover:bg-[#193347]"
           >
             {user ? (
               <>
-                <UserCheck size={17} style={{ color: activeRole?.accent || "#4A6B57" }} />
+                <UserCheck size={17} className="text-[#8EC2E6]" />
                 <span>{user.displayName.split(" ")[0]}</span>
                 {activeRole && (
-                  <span className="hidden xl:inline text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#F3ECE1] text-[#5C6468]">
+                  <span className="hidden xl:inline text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#193347] text-[#C4DAE9] border border-[#8FB7D6]/25">
                     {activeRole.shortLabel}
                   </span>
                 )}
@@ -120,7 +121,7 @@ export default function Navbar() {
         <button
           type="button"
           onClick={() => setMobileMenuOpen((prev) => !prev)}
-          className="lg:hidden p-2.5 -mr-2 text-[#1D2D35] hover:text-[#B85D3B] transition-colors rounded-xl hover:bg-[#F3ECE1]"
+          className="lg:hidden p-2.5 -mr-2 text-[#EEF5FB] hover:text-[#8EC2E6] transition-colors rounded-xl hover:bg-[#193347]"
           aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
           aria-expanded={mobileMenuOpen}
         >
@@ -130,22 +131,22 @@ export default function Navbar() {
 
       {/* Responsive Dropdown Menu */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-[#E5DDD0] bg-[#FBF8F3] px-6 sm:px-8 py-6">
+        <div className="lg:hidden border-t border-[#8FB7D6]/20 bg-[#0E1E2B] px-6 sm:px-8 py-6">
           <div className="max-w-7xl mx-auto flex flex-col gap-3">
             {activeRole && (
-              <div className="pb-3 mb-1 border-b border-[#E5DDD0] flex items-center justify-between">
+              <div className="pb-3 mb-1 border-b border-[#8FB7D6]/20 flex items-center justify-between">
                 <div>
-                  <p className="text-xs uppercase tracking-wider font-bold text-[#5C6468]">
+                  <p className="text-xs uppercase tracking-wider font-bold text-[#A9CBE4]">
                     Current Mode
                   </p>
-                  <p className="font-semibold text-[#1D2D35]">
+                  <p className="font-semibold text-[#EEF5FB]">
                     {activeRole.title}
                   </p>
                 </div>
                 <Link
                   to="/"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="text-sm font-semibold text-[#B85D3B] underline"
+                  className="text-sm font-semibold text-[#8EC2E6] underline"
                 >
                   Switch
                 </Link>
@@ -159,19 +160,19 @@ export default function Navbar() {
                 onClick={() => setMobileMenuOpen(false)}
                 className={`text-lg font-medium py-2 transition-colors ${
                   location.pathname === link.to
-                    ? "text-[#B85D3B] font-semibold"
-                    : "text-[#1D2D35] hover:text-[#B85D3B]"
+                    ? "text-[#8EC2E6] font-semibold"
+                    : "text-[#DCEAF5] hover:text-[#8EC2E6]"
                 }`}
               >
                 {link.label}
               </Link>
             ))}
 
-            <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-4 mt-2 border-t border-[#E5DDD0] md:hidden">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-4 mt-2 border-t border-[#8FB7D6]/20 md:hidden">
               <Link
                 to="/login"
                 onClick={() => setMobileMenuOpen(false)}
-                className="text-base font-semibold text-[#1D2D35] hover:text-[#B85D3B] transition-colors py-2.5 text-left sm:px-3"
+                className="text-base font-semibold text-[#EEF5FB] hover:text-[#8EC2E6] transition-colors py-2.5 text-left sm:px-3"
               >
                 {user ? `My Profile (${user.displayName})` : "My Profile & Privacy"}
               </Link>
@@ -179,7 +180,7 @@ export default function Navbar() {
               <Link
                 to="/impact"
                 onClick={() => setMobileMenuOpen(false)}
-                className="inline-flex items-center justify-center gap-2 bg-[#1D2D35] text-white px-6 py-3.5 rounded-full text-base font-semibold hover:bg-[#B85D3B] transition duration-300"
+                className="inline-flex items-center justify-center gap-2 bg-[#1D3E58] text-[#EEF5FB] border border-[#8FB7D6]/30 px-6 py-3.5 rounded-full text-base font-semibold hover:bg-[#275172] transition duration-300"
               >
                 See Community Impact
               </Link>

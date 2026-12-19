@@ -59,6 +59,11 @@ export default function RequestHelpPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!user) {
+      setError("Please log in or create a profile first before sending a request.");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
     setSubmitting(true);
     setError("");
     setFeedback("");

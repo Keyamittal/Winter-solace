@@ -1,8 +1,6 @@
 export const ROLE_PATHS = [
   {
     key: "elder",
-    id: "usr_elder_1",
-    defaultName: "Kamla Devi",
     role: "elder",
     roleLabel: "Elder / Living Alone",
     shortLabel: "Elder or Alone",
@@ -10,13 +8,12 @@ export const ROLE_PATHS = [
     title: "I Am Elderly or Living Alone",
     subtitle: "Simple help, warm blankets & friendly company",
     description:
-      "Easy-to-read space for winter blankets, hot meals, gentle weekly check-ins, and caring local support.",
+      "Easy-to-read space for winter blankets, hot meals, gentle daily check-ins, and connecting with younger neighbours.",
     homePath: "/elder",
     accent: "#2A5476",
     surface: "#D5E5F2",
     image: "/images/elder-porch-snow.jpg",
     imageAlt: "Older woman in a warm winter coat on a snowy home porch",
-    language: "English, Hindi",
     privacySettings: {
       allowPublicStory: false,
       allowPhoto: false,
@@ -25,8 +22,6 @@ export const ROLE_PATHS = [
   },
   {
     key: "requester",
-    id: "usr_req_1",
-    defaultName: "Meera Nair",
     role: "requester",
     roleLabel: "Asking for Help",
     shortLabel: "Need Help",
@@ -40,7 +35,6 @@ export const ROLE_PATHS = [
     surface: "#D2E2EF",
     image: "/images/winter-scarf-snow.jpg",
     imageAlt: "Person wrapping a warm wool scarf around themselves in the snow",
-    language: "English, Malayalam",
     privacySettings: {
       allowPublicStory: false,
       allowPhoto: false,
@@ -49,8 +43,6 @@ export const ROLE_PATHS = [
   },
   {
     key: "reporter",
-    id: "usr_lookout_1",
-    defaultName: "Kind Neighbour",
     role: "reporter",
     roleLabel: "Community Lookout",
     shortLabel: "Report Someone",
@@ -62,9 +54,8 @@ export const ROLE_PATHS = [
     homePath: "/report",
     accent: "#36658C",
     surface: "#D8E8F4",
-    image: "/images/winter-window-tea.jpg",
+    image: "/images/cozy-knit-tea.jpg",
     imageAlt: "Warm cup beside a snowy winter window on a knit blanket",
-    language: "English, Hindi",
     privacySettings: {
       allowPublicStory: false,
       allowPhoto: false,
@@ -73,8 +64,6 @@ export const ROLE_PATHS = [
   },
   {
     key: "donor",
-    id: "usr_donor_1",
-    defaultName: "Ananya Sharma",
     role: "donor",
     roleLabel: "Warmth Giver",
     shortLabel: "Want to Help",
@@ -88,7 +77,6 @@ export const ROLE_PATHS = [
     surface: "#D4E5F3",
     image: "/images/winter-sweaters.jpg",
     imageAlt: "Folded warm knitted sweaters in cozy winter colours",
-    language: "English, Hindi",
     privacySettings: {
       allowPublicStory: false,
       allowPhoto: false,
@@ -97,8 +85,6 @@ export const ROLE_PATHS = [
   },
   {
     key: "volunteer",
-    id: "usr_vol_1",
-    defaultName: "Rohan Verma",
     role: "volunteer",
     roleLabel: "Volunteer Helper",
     shortLabel: "Volunteer",
@@ -112,7 +98,6 @@ export const ROLE_PATHS = [
     surface: "#D6E6F2",
     image: "/images/volunteer-care.jpg",
     imageAlt: "Volunteers preparing community care packages",
-    language: "English, Hindi",
     privacySettings: {
       allowPublicStory: true,
       allowPhoto: false,
@@ -120,13 +105,3 @@ export const ROLE_PATHS = [
     },
   },
 ];
-
-export const DEMO_ACCOUNTS = ROLE_PATHS.map((r) => ({
-  id: r.id,
-  displayName: r.defaultName,
-  role: r.role,
-  roleLabel: r.roleLabel,
-  homePath: r.homePath,
-  language: r.language,
-  privacySettings: { ...r.privacySettings },
-}));

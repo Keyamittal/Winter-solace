@@ -1,30 +1,12 @@
 import { motion } from "framer-motion";
-import {
-  Snowflake,
-  HeartHandshake,
-  ShieldAlert,
-  Gift,
-  Users,
-  UserRound,
-  ArrowRight,
-  Sparkles,
-  CheckCircle2,
-  Camera,
-} from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Snowflake, ArrowRight, Camera } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
 import HowItWorks from "../components/sections/HowItWorks";
+import WarmConnections from "../components/sections/WarmConnections";
 import { ROLE_PATHS } from "../data/roles";
 import { useAuth } from "../hooks/useAuth";
-
-const ROLE_ICONS = {
-  elder: UserRound,
-  requester: HeartHandshake,
-  reporter: ShieldAlert,
-  donor: Gift,
-  volunteer: Users,
-};
 
 const WINTER_GALLERY = [
   {
@@ -34,8 +16,8 @@ const WINTER_GALLERY = [
     caption: "Coats, shawls, and blankets shared directly with neighbours facing freezing nights.",
   },
   {
-    src: "/images/winter-window-tea.jpg",
-    alt: "Warm cup resting on a chunky knit blanket beside a snow-covered window",
+    src: "/images/cozy-knit-tea.jpg",
+    alt: "Warm cup resting on a chunky knit blanket beside a winter window",
     title: "Comfort & Hot Meals",
     caption: "A hot drink, a warm meal, and someone checking in on chilly evenings.",
   },
@@ -66,42 +48,43 @@ export default function LandingPage() {
     <main className="min-h-screen w-full overflow-x-clip bg-transparent">
       <Navbar />
 
-      {/* Starting Interface: Winter Photo Showcase + Separate Role Selector */}
-      <section className="relative px-6 sm:px-8 lg:px-12 pt-10 pb-16 md:pt-14 md:pb-24 bg-transparent">
+      {/* Starting Interface: Compact Role Selector + Winter Photo Showcase */}
+      <section className="relative px-6 sm:px-8 lg:px-12 pt-7 pb-10 md:pt-9 md:pb-12 bg-transparent">
         <div className="max-w-7xl mx-auto">
-          {/* Top Grid: Welcome Copy + Winter Photography + Role Options */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-            {/* Left Column: Heading + Separate Role Cards */}
-            <div className="lg:col-span-7 space-y-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-start">
+            {/* Left Column: Heading + Compact Role Cards */}
+            <div className="lg:col-span-7 space-y-5">
               <motion.div
-                initial={{ opacity: 0, y: 18 }}
+                initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6 }}
+                transition={{ duration: 0.5 }}
               >
-                <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-xs border border-[#8EC2E6]/35 px-4 py-2 rounded-full mb-5">
-                  <Snowflake size={16} className="text-[#8EC2E6] shrink-0" />
-                  <span className="text-sm tracking-wide text-[#DCECF8] font-semibold">
+                <div className="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur-xs border border-[#8EC2E6]/35 px-3 py-1 rounded-full mb-3.5">
+                  <Snowflake size={13} className="text-[#8EC2E6] shrink-0" />
+                  <span className="text-xs tracking-wide text-[#DCECF8] font-semibold">
                     SOLACE • Winter Care &amp; Community Warmth
                   </span>
                 </div>
 
-                <h1 className="font-['Playfair_Display'] text-4xl sm:text-5xl lg:text-[3.5rem] leading-[1.12] text-[#EEF5FB]">
+                <h1 className="font-['Playfair_Display'] text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.14] text-[#EEF5FB]">
                   Welcome. Tell us{" "}
                   <span className="italic text-[#7EB8E2]">who you are</span>{" "}
                   today.
                 </h1>
 
-                <p className="mt-4 text-lg md:text-xl leading-relaxed text-[#C4DAE9] max-w-2xl">
-                  Choose one option below. The website will open a simple,
-                  dedicated experience built specifically for what you need —
-                  so you can find everything in one click.
+                <p className="mt-2.5 text-[15px] md:text-base leading-relaxed text-[#C4DAE9] max-w-xl">
+                  Choose one option below to open a clean, dedicated space built
+                  for what you need today.
                 </p>
               </motion.div>
 
-              {/* Role / Profile Selection Cards */}
-              <div className="space-y-4" role="list" aria-label="Choose how you want to use SOLACE">
+              {/* Compact Role Selection Cards */}
+              <div
+                className="space-y-3"
+                role="list"
+                aria-label="Choose how you want to use SOLACE"
+              >
                 {ROLE_PATHS.map((roleObj, index) => {
-                  const Icon = ROLE_ICONS[roleObj.key] || HeartHandshake;
                   const isSelected = activeRole?.key === roleObj.key;
 
                   return (
@@ -110,18 +93,20 @@ export default function LandingPage() {
                       type="button"
                       role="listitem"
                       onClick={() => handleSelectPath(roleObj)}
-                      initial={{ opacity: 0, y: 16 }}
+                      initial={{ opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.45, delay: index * 0.07 }}
-                      className={`group w-full text-left rounded-3xl border p-4 sm:p-5 transition-all duration-300 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 shadow-sm hover:shadow-lg hover:-translate-y-0.5 ${
+                      transition={{ duration: 0.4, delay: index * 0.05 }}
+                      className={`group w-full text-left rounded-2xl border p-3 sm:p-3.5 transition-all duration-300 flex flex-col sm:flex-row sm:items-center gap-3.5 shadow-sm hover:shadow-md hover:-translate-y-0.5 ${
                         isSelected
                           ? "bg-white border-2"
                           : "bg-white/95 border-[#E5DDD0] hover:border-[#B85D3B]/60"
                       }`}
-                      style={isSelected ? { borderColor: roleObj.accent } : undefined}
+                      style={
+                        isSelected ? { borderColor: roleObj.accent } : undefined
+                      }
                     >
-                      {/* Winter Thumbnail */}
-                      <div className="relative w-full sm:w-28 h-36 sm:h-24 rounded-2xl overflow-hidden shrink-0 bg-[#F3ECE1]">
+                      {/* Smaller Winter Thumbnail */}
+                      <div className="relative w-full sm:w-20 h-28 sm:h-16 rounded-xl overflow-hidden shrink-0 bg-[#F3ECE1]">
                         <img
                           src={roleObj.image}
                           alt={roleObj.imageAlt}
@@ -131,40 +116,30 @@ export default function LandingPage() {
 
                       {/* Content */}
                       <div className="flex-1 min-w-0">
-                        <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                          <span
-                            className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full"
-                            style={{
-                              backgroundColor: roleObj.surface,
-                              color: roleObj.accent,
-                            }}
-                          >
-                            <Icon size={13} />
-                            {roleObj.badge}
-                          </span>
-                          {isSelected && (
-                            <span className="text-xs font-semibold text-[#4A6B57]">
+                        {isSelected && (
+                          <div className="mb-0.5">
+                            <span className="text-[11px] font-semibold text-[#4A6B57]">
                               ✓ Selected
                             </span>
-                          )}
-                        </div>
+                          </div>
+                        )}
 
-                        <h2 className="font-['Playfair_Display'] text-xl sm:text-2xl text-[#1D2D35] leading-snug">
+                        <h2 className="font-['Playfair_Display'] text-lg text-[#1D2D35] leading-snug">
                           {roleObj.title}
                         </h2>
-                        <p className="text-sm sm:text-base text-[#3D484E] mt-1 leading-relaxed">
+                        <p className="text-xs sm:text-[13px] text-[#3D484E] mt-0.5 leading-snug line-clamp-2">
                           {roleObj.description}
                         </p>
                       </div>
 
-                      {/* Go Arrow */}
+                      {/* Compact Go Button */}
                       <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#E5DDD0]">
                         <span
-                          className="inline-flex items-center gap-2 text-white px-5 py-2.5 rounded-full text-sm font-semibold transition group-hover:gap-3"
+                          className="inline-flex items-center gap-1.5 text-white px-3.5 py-1.5 rounded-full text-xs font-semibold transition group-hover:gap-2.5"
                           style={{ backgroundColor: roleObj.accent }}
                         >
                           Enter
-                          <ArrowRight size={16} />
+                          <ArrowRight size={13} />
                         </span>
                       </div>
                     </motion.button>
@@ -173,15 +148,15 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* Right Column: Rich Winter Photo Collage */}
+            {/* Right Column: Scaled-Down Winter Photo Collage */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.97 }}
+              initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.75 }}
-              className="lg:col-span-5 lg:sticky lg:top-28 space-y-5"
+              transition={{ duration: 0.6 }}
+              className="lg:col-span-5 lg:sticky lg:top-28 space-y-3.5"
             >
               {/* Main Hero Winter Photo */}
-              <div className="relative rounded-[2.25rem] overflow-hidden h-[360px] sm:h-[430px] shadow-lg border border-[#E5DDD0] bg-[#E7ECEE]">
+              <div className="relative rounded-3xl overflow-hidden aspect-[3/2] shadow-md border border-[#E5DDD0] bg-[#E7ECEE]">
                 <img
                   src="/images/winter-hero.jpg"
                   alt="Smiling person wrapped warmly in a winter coat and wool blanket outdoors in the snow"
@@ -189,114 +164,94 @@ export default function LandingPage() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#1D2D35]/75 via-[#1D2D35]/15 to-transparent" />
 
-                <div className="absolute top-4 left-4 inline-flex items-center gap-2 bg-white/90 backdrop-blur-sm px-3.5 py-1.5 rounded-full text-xs font-bold text-[#1D2D35] shadow-sm">
-                  <Snowflake size={14} className="text-[#B85D3B]" />
+                <div className="absolute top-3 left-3 inline-flex items-center gap-1.5 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-[11px] font-bold text-[#1D2D35] shadow-sm">
+                  <Snowflake size={12} className="text-[#B85D3B]" />
                   Winter Warmth Drive
                 </div>
 
-                <div className="absolute bottom-5 left-5 right-5 text-white">
-                  <p className="font-['Playfair_Display'] text-2xl sm:text-3xl leading-snug">
+                <div className="absolute bottom-4 left-4 right-4 text-white">
+                  <p className="font-['Playfair_Display'] text-xl sm:text-2xl leading-snug">
                     No one should feel cold, forgotten, or alone this winter.
                   </p>
-                  <p className="text-sm text-white/85 mt-1.5">
+                  <p className="text-xs text-white/85 mt-1">
                     Every path opens a clean space tailored to your needs.
                   </p>
                 </div>
               </div>
 
-              {/* Two Secondary Cozy Winter Photos Side by Side */}
-              <div className="grid grid-cols-2 gap-4">
-                <div className="relative rounded-3xl overflow-hidden h-44 border border-[#E5DDD0] shadow-sm">
+              {/* Two Secondary Portrait Photos (framed at 4:5 to show full subjects) */}
+              <div className="grid grid-cols-2 gap-3.5">
+                <div className="relative rounded-2xl overflow-hidden aspect-[4/5] border border-[#E5DDD0] shadow-sm">
                   <img
                     src="/images/winter-window-tea.jpg"
                     alt="Warm cup on a knit blanket beside a snowy winter window"
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover object-bottom"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#1D2D35]/60 via-transparent to-transparent" />
-                  <span className="absolute bottom-3 left-3 right-3 text-xs font-semibold text-white">
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#1D2D35]/65 via-transparent to-transparent" />
+                  <span className="absolute bottom-2.5 left-3 right-3 text-[11px] font-semibold text-white">
                     Warmth &amp; Hot Meals
                   </span>
                 </div>
 
-                <div className="relative rounded-3xl overflow-hidden h-44 border border-[#E5DDD0] shadow-sm">
+                <div className="relative rounded-2xl overflow-hidden aspect-[4/5] border border-[#E5DDD0] shadow-sm">
                   <img
                     src="/images/elder-scarf-warm.jpg"
                     alt="Smiling older man in a warm knitted winter scarf"
-                    className="w-full h-full object-cover object-top"
+                    className="w-full h-full object-cover object-center"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#1D2D35]/60 via-transparent to-transparent" />
-                  <span className="absolute bottom-3 left-3 right-3 text-xs font-semibold text-white">
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#1D2D35]/65 via-transparent to-transparent" />
+                  <span className="absolute bottom-2.5 left-3 right-3 text-[11px] font-semibold text-white">
                     Care for Every Elder
                   </span>
                 </div>
-              </div>
-
-              {/* Quick Link to Community Impact & Christmas Tree */}
-              <div className="bg-white border border-[#E5DDD0] rounded-3xl p-5 flex items-center justify-between gap-4 shadow-sm">
-                <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-2xl bg-[#E6EFE8] text-[#4A6B57] flex items-center justify-center shrink-0">
-                    <Sparkles size={20} />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-base text-[#1D2D35]">
-                      Want to explore our impact first?
-                    </p>
-                    <p className="text-sm text-[#5C6468]">
-                      See our Christmas Tree of Kindness &amp; verified deliveries.
-                    </p>
-                  </div>
-                </div>
-                <Link
-                  to="/impact"
-                  className="text-sm font-bold text-[#B85D3B] hover:underline whitespace-nowrap shrink-0"
-                >
-                  Explore →
-                </Link>
               </div>
             </motion.div>
           </div>
         </div>
       </section>
 
-      {/* Winter Photo Stories Strip */}
-      <section className="bg-[#0E1E2A]/65 py-16 md:py-20 px-6 sm:px-8 lg:px-12 border-y border-white/10">
+      {/* Distinct Companion Circle Box: Connect with Elders or Peers */}
+      <WarmConnections />
+
+      {/* Compact Winter Photo Stories Strip */}
+      <section className="bg-[#0E1E2A]/65 py-12 md:py-14 px-6 sm:px-8 lg:px-12 border-y border-white/10">
         <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-7">
             <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-2 text-sm tracking-[0.18em] uppercase font-bold text-[#8EC2E6]">
-                <Camera size={15} />
+              <span className="inline-flex items-center gap-1.5 text-xs tracking-[0.18em] uppercase font-bold text-[#8EC2E6]">
+                <Camera size={14} />
                 Moments of Winter Warmth
               </span>
-              <h2 className="font-['Playfair_Display'] text-3xl sm:text-4xl text-[#EEF5FB] mt-2 leading-tight">
+              <h2 className="font-['Playfair_Display'] text-2xl sm:text-3xl text-[#EEF5FB] mt-1.5 leading-tight">
                 Why we separate every{" "}
                 <span className="italic text-[#7EB8E2]">journey.</span>
               </h2>
             </div>
-            <p className="text-base text-[#C4DAE9] max-w-md leading-relaxed">
+            <p className="text-sm text-[#C4DAE9] max-w-md leading-relaxed">
               An elder asking for a blanket shouldn&apos;t have to search through
               volunteer forms. Pick your path above, and SOLACE shows only what
               matters to you.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {WINTER_GALLERY.map((item) => (
               <div
                 key={item.title}
-                className="group rounded-3xl overflow-hidden border border-[#E5DDD0] bg-[#FAF7F0] flex flex-col"
+                className="group rounded-2xl overflow-hidden border border-[#E5DDD0] bg-[#FAF7F0] flex flex-col"
               >
-                <div className="h-52 overflow-hidden bg-[#E7ECEE]">
+                <div className="h-40 overflow-hidden bg-[#E7ECEE]">
                   <img
                     src={item.src}
                     alt={item.alt}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                 </div>
-                <div className="p-5 flex-1 flex flex-col">
-                  <h3 className="font-['Playfair_Display'] text-xl text-[#1D2D35]">
+                <div className="p-4 flex-1 flex flex-col">
+                  <h3 className="font-['Playfair_Display'] text-lg text-[#1D2D35]">
                     {item.title}
                   </h3>
-                  <p className="text-sm text-[#3D484E] mt-2 leading-relaxed">
+                  <p className="text-xs sm:text-[13px] text-[#3D484E] mt-1.5 leading-relaxed">
                     {item.caption}
                   </p>
                 </div>

@@ -136,6 +136,11 @@ export default function ShareWarmthPage() {
   // Submit a new donation
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!user) {
+      setError("Please log in or create a profile first before sending a gift.");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
 
     setSubmitting(true);
     setError("");

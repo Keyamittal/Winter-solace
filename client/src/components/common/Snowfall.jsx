@@ -12,7 +12,7 @@ const FLAKES = Array.from({ length: 34 }, (_, i) => {
 export default function Snowfall() {
   return (
     <div
-      className="snowfall-layer pointer-events-none fixed inset-0 z-40 overflow-hidden"
+      className="snowfall-layer pointer-events-none fixed inset-0 z-0 overflow-hidden"
       aria-hidden="true"
     >
       {FLAKES.map((flake) => (

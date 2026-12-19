@@ -110,6 +110,11 @@ export default function ReportNeedPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!user) {
+      setError("Please log in or create a profile first before sending an alert.");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
     setSubmitting(true);
     setError("");
     setFeedback("");
