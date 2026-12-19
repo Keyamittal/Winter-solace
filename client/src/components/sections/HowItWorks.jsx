@@ -12,7 +12,7 @@ const steps = [
         number: "01",
         title: "Tell Us",
         description:
-            "Let us know if you have a warm item to give, if you need help, or if you would like a friendly chat.",
+            "Let us know if you have a warm item to give, if you need help, or if you spotted a neighbour in the cold.",
         icon: HandHeart,
     },
     {
@@ -33,26 +33,26 @@ const steps = [
         number: "04",
         title: "Warmth Is Shared",
         description:
-            "A family stays warm, an elder hears a friendly voice, and one small act brightens someone's winter.",
+            "A family stays warm, an elder feels cared for, and one small act brightens someone's winter.",
         icon: Gift,
     },
 ];
 
 export default function HowItWorks() {
     return (
-        <section id="how-it-works" className="bg-[#F3ECE1] py-20 md:py-24 px-6 sm:px-8 lg:px-12">
+        <section id="how-it-works" className="bg-transparent py-20 md:py-24 px-6 sm:px-8 lg:px-12">
             <div className="max-w-7xl mx-auto">
                 <div className="max-w-2xl mb-14 md:mb-16">
-                    <span className="text-sm tracking-[0.2em] uppercase font-bold text-[#B85D3B]">
+                    <span className="text-sm tracking-[0.2em] uppercase font-bold text-[#8EC2E6]">
                         Simple & Easy to Use
                     </span>
 
-                    <h2 className="font-['Playfair_Display'] text-3xl sm:text-4xl md:text-5xl text-[#1D2D35] mt-4 leading-tight">
+                    <h2 className="font-['Playfair_Display'] text-3xl sm:text-4xl md:text-5xl text-[#EEF5FB] mt-4 leading-tight">
                         How SOLACE works,
-                        <span className="italic text-[#B85D3B]"> step by step.</span>
+                        <span className="italic text-[#7EB8E2]"> step by step.</span>
                     </h2>
 
-                    <p className="text-lg text-[#3D484E] leading-relaxed mt-5">
+                    <p className="text-lg text-[#C4DAE9] leading-relaxed mt-5">
                         You don't need to be good with computers. Everything is clear,
                         safe, and guided by real people.
                     </p>

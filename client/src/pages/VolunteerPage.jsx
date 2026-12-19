@@ -78,7 +78,7 @@ export default function VolunteerPage() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF7F0] overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-transparent overflow-x-clip">
       <Navbar />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-6 sm:px-8 lg:px-12 py-10 md:py-14">
@@ -285,30 +285,33 @@ export default function VolunteerPage() {
             </div>
 
             <div className="space-y-4">
-              {matches.map((m) => (
+              {matches.map((m, idx) => (
                 <div
-                  key={m.id}
+                  key={m.id || idx}
                   className="rounded-2xl border border-[#E5DDD0] p-4 bg-[#FAF7F0]"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-sm font-bold text-[#B85D3B]">
-                      {m.score}% Good Fit
+                      {m.score != null ? `${m.score}% Good Fit` : "Suggested Fit"}
                     </span>
                     <span className="text-xs font-semibold text-[#4A6B57]">
                       {m.reviewStatus}
                     </span>
                   </div>
                   <p className="text-base font-semibold text-[#1D2D35] mt-2">
-                    {m.donation?.category} → {m.request?.generalArea}
+                    {m.donation?.category || "Winter Gift"} →{" "}
+                    {m.request?.generalArea || "Neighbourhood"}
                   </p>
-                  <ul className="mt-2 space-y-1">
-                    {m.reasons.slice(0, 2).map((r, i) => (
-                      <li key={i} className="text-sm text-[#3D484E]">
-                        • {r}
-                      </li>
-                    ))}
-                  </ul>
-                  {m.reviewStatus === "Suggested" && (
+                  {Array.isArray(m.reasons) && m.reasons.length > 0 && (
+                    <ul className="mt-2 space-y-1">
+                      {m.reasons.slice(0, 2).map((r, i) => (
+                        <li key={i} className="text-sm text-[#3D484E]">
+                          • {r}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {(m.reviewStatus === "Suggested" || m.reviewStatus === "Pending") && m.id && (
                     <div className="flex gap-2.5 mt-3">
                       <button
                         type="button"

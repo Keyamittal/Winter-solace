@@ -5,17 +5,10 @@ import {
   Soup,
   CheckCircle2,
   ShieldCheck,
-  MessageCircle,
-  ChefHat,
-  ArrowRight,
-  Send,
-  PauseCircle,
-  Ban,
   Sparkles,
   BedDouble,
   Shirt,
 } from "lucide-react";
-import { Link } from "react-router-dom";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
 import { api } from "../services/api";
@@ -52,12 +45,9 @@ export default function ElderSupportPage() {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState("warmth");
   const [requests, setRequests] = useState([]);
-  const [connections, setConnections] = useState([]);
-  const [recipes, setRecipes] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [error, setError] = useState("");
-  const [chatInputs, setChatInputs] = useState({});
   const [checkInStatus, setCheckInStatus] = useState(() => {
     try {
       return localStorage.getItem("solace_elder_checkin") || "";
@@ -79,12 +69,10 @@ export default function ElderSupportPage() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([api.getRequests(), api.getGenerations(), api.getRecipes()])
-      .then(([reqRes, genRes, recRes]) => {
-        if (!active) return;
-        setRequests(reqRes.requests || []);
-        setConnections(genRes.connections || []);
-        setRecipes(recRes.recipes || []);
+    api
+      .getRequests()
+      .then((reqRes) => {
+        if (active) setRequests(reqRes.requests || []);
       })
       .catch((err) => {
         if (active) setError(err.message);
@@ -111,48 +99,13 @@ export default function ElderSupportPage() {
         "We received your request gently. A nearby helper will bring warmth to your area — your private address is never shown publicly."
       );
       setForm((prev) => ({ ...prev, description: "" }));
-      const [reqRes, genRes, recRes] = await Promise.all([
-        api.getRequests(),
-        api.getGenerations(),
-        api.getRecipes(),
-      ]);
+      const reqRes = await api.getRequests();
       setRequests(reqRes.requests || []);
-      setConnections(genRes.connections || []);
-      setRecipes(recRes.recipes || []);
     } catch (err) {
       setError(err.message);
     } finally {
       setSubmitting(false);
     }
-  };
-
-  const handleConnectionAction = async (id, action, extra = {}) => {
-    setError("");
-    setFeedback("");
-    try {
-      await api.updateConnection(id, { action, ...extra });
-      if (action === "accept") {
-        setFeedback("Wonderful! Once both friends say yes, you can chat right here.");
-      } else if (action === "message") {
-        setFeedback("Your warm message has been sent.");
-      } else {
-        setFeedback("Your comfort setting has been updated.");
-      }
-      const genRes = await api.getGenerations();
-      setConnections(genRes.connections || []);
-    } catch (err) {
-      setError(err.message);
-    }
-  };
-
-  const handleSendMessage = async (connId) => {
-    const text = (chatInputs[connId] || "").trim();
-    if (!text) return;
-    await handleConnectionAction(connId, "message", {
-      message: text,
-      senderName: user?.displayName || "Friend",
-    });
-    setChatInputs((prev) => ({ ...prev, [connId]: "" }));
   };
 
   const handleQuickCheckIn = (choice) => {
@@ -167,7 +120,7 @@ export default function ElderSupportPage() {
       setFeedback("Let us know what would keep you warm tonight below.");
     } else if (choice === "want-call") {
       setFeedback(
-        "Noted! A friendly community check-in volunteer will be notified that you'd love a warm chat today."
+        "Noted! A local community check-in volunteer will be notified that you'd appreciate a call today."
       );
     } else {
       setFeedback(
@@ -181,7 +134,7 @@ export default function ElderSupportPage() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF7F0] overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-transparent overflow-x-clip">
       <Navbar />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-6 sm:px-8 lg:px-12 py-10 md:py-14">
@@ -201,7 +154,7 @@ export default function ElderSupportPage() {
 
               <p className="text-lg sm:text-xl text-[#3D484E] leading-relaxed mt-4">
                 Everything here uses large, clear buttons. Ask for a warm
-                blanket, say hello to a friendly voice, or let us know you are
+                blanket, request a meal, or let our local helpers know you are
                 okay today.
               </p>
 
@@ -236,8 +189,8 @@ export default function ElderSupportPage() {
           </div>
         </section>
 
-        {/* Three Big, Clear Tabs */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+        {/* Two Big, Clear Tabs */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
           <button
             type="button"
             onClick={() => setActiveTab("warmth")}
@@ -270,36 +223,6 @@ export default function ElderSupportPage() {
 
           <button
             type="button"
-            onClick={() => setActiveTab("company")}
-            className={`rounded-3xl p-5 border-2 text-left transition flex items-center gap-4 ${
-              activeTab === "company"
-                ? "bg-[#B85D3B] text-white border-[#B85D3B] shadow-md"
-                : "bg-white text-[#1D2D35] border-[#E5DDD0] hover:border-[#B85D3B]"
-            }`}
-          >
-            <div
-              className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
-                activeTab === "company"
-                  ? "bg-white/20 text-white"
-                  : "bg-[#F4E7DC] text-[#B85D3B]"
-              }`}
-            >
-              <MessageCircle size={24} />
-            </div>
-            <div>
-              <p className="text-lg font-bold">2. Friendly Voice</p>
-              <p
-                className={`text-sm ${
-                  activeTab === "company" ? "text-white/85" : "text-[#5C6468]"
-                }`}
-              >
-                Warm chats &amp; recipes
-              </p>
-            </div>
-          </button>
-
-          <button
-            type="button"
             onClick={() => setActiveTab("checkin")}
             className={`rounded-3xl p-5 border-2 text-left transition flex items-center gap-4 ${
               activeTab === "checkin"
@@ -317,7 +240,7 @@ export default function ElderSupportPage() {
               <PhoneCall size={24} />
             </div>
             <div>
-              <p className="text-lg font-bold">3. Daily Check-In</p>
+              <p className="text-lg font-bold">2. Daily Check-In</p>
               <p
                 className={`text-sm ${
                   activeTab === "checkin" ? "text-white/85" : "text-[#5C6468]"
@@ -487,142 +410,7 @@ export default function ElderSupportPage() {
           </div>
         )}
 
-        {/* TAB 2: Friendly Voice & Recipes */}
-        {activeTab === "company" && (
-          <div className="space-y-6">
-            <div className="bg-white border border-[#E5DDD0] rounded-3xl p-7 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div>
-                <h2 className="font-['Playfair_Display'] text-2xl sm:text-3xl text-[#1D2D35]">
-                  Friendly Conversations &amp; Shared Recipes
-                </h2>
-                <p className="text-lg text-[#3D484E] mt-2 max-w-2xl">
-                  Chat safely with kind students and neighbours who would love
-                  to hear your stories, or share a treasured winter dish in
-                  Grandma&apos;s Kitchen.
-                </p>
-              </div>
-              <Link
-                to="/generations?tab=kitchen"
-                className="inline-flex items-center justify-center gap-2 bg-[#B85D3B] text-white px-6 py-4 rounded-full text-base font-bold hover:bg-[#9C492B] transition shrink-0"
-              >
-                <ChefHat size={20} />
-                Open Grandma&apos;s Kitchen ({recipes.length})
-                <ArrowRight size={18} />
-              </Link>
-            </div>
-
-            <div className="space-y-5">
-              {connections.map((conn) => (
-                <div
-                  key={conn.id}
-                  className="bg-white border border-[#E5DDD0] rounded-3xl p-6 sm:p-7 shadow-sm space-y-4"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <h3 className="font-['Playfair_Display'] text-2xl text-[#1D2D35]">
-                        {conn.participantA?.displayName || "Friend A"} &amp;{" "}
-                        {conn.participantB?.displayName || "Friend B"}
-                      </h3>
-                      <p className="text-base text-[#3D484E] mt-1">
-                        {conn.reason}
-                      </p>
-                    </div>
-                    <span className="text-sm font-bold px-4 py-1.5 rounded-full bg-[#FAF7F0] border border-[#E5DDD0] text-[#1D2D35]">
-                      {conn.status === "Suggested"
-                        ? "Waiting for Both to Say Yes"
-                        : conn.status}
-                    </span>
-                  </div>
-
-                  {conn.status === "Suggested" && (
-                    <div className="flex flex-wrap gap-3">
-                      <button
-                        type="button"
-                        disabled={conn.consentA}
-                        onClick={() =>
-                          handleConnectionAction(conn.id, "accept", { side: "A" })
-                        }
-                        className="text-base font-bold px-6 py-3 rounded-full bg-[#4A6B57] text-white disabled:opacity-60"
-                      >
-                        {conn.consentA
-                          ? `${conn.participantA?.displayName} Said Yes ✓`
-                          : `Say Yes as ${conn.participantA?.displayName}`}
-                      </button>
-                      <button
-                        type="button"
-                        disabled={conn.consentB}
-                        onClick={() =>
-                          handleConnectionAction(conn.id, "accept", { side: "B" })
-                        }
-                        className="text-base font-bold px-6 py-3 rounded-full bg-[#B85D3B] text-white disabled:opacity-60"
-                      >
-                        {conn.consentB
-                          ? `${conn.participantB?.displayName} Said Yes ✓`
-                          : `Say Yes as ${conn.participantB?.displayName}`}
-                      </button>
-                    </div>
-                  )}
-
-                  {conn.status === "Active" && (
-                    <div className="bg-[#FAF7F0] rounded-2xl border border-[#E5DDD0] p-4 space-y-3">
-                      <div className="space-y-2 max-h-48 overflow-y-auto">
-                        {(conn.messages || []).map((m) => (
-                          <div key={m.id} className="text-base">
-                            <span className="font-bold text-[#1D2D35]">
-                              {m.senderName}:{" "}
-                            </span>
-                            <span className="text-[#3D484E]">{m.text}</span>
-                          </div>
-                        ))}
-                      </div>
-                      <div className="flex gap-2">
-                        <input
-                          type="text"
-                          value={chatInputs[conn.id] || ""}
-                          onChange={(e) =>
-                            setChatInputs((prev) => ({
-                              ...prev,
-                              [conn.id]: e.target.value,
-                            }))
-                          }
-                          placeholder="Write a warm hello..."
-                          className="flex-1 rounded-full border border-[#D8CFC2] bg-white px-5 py-3 text-base"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => handleSendMessage(conn.id)}
-                          className="inline-flex items-center gap-2 bg-[#4A6B57] text-white px-6 py-3 rounded-full text-base font-bold hover:bg-[#3B5947] transition"
-                        >
-                          <Send size={16} />
-                          Send
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="flex flex-wrap gap-5 pt-2 border-t border-[#E5DDD0] text-base">
-                    <button
-                      type="button"
-                      onClick={() => handleConnectionAction(conn.id, "pause")}
-                      className="inline-flex items-center gap-2 text-[#3D484E] hover:text-[#1D2D35]"
-                    >
-                      <PauseCircle size={17} /> Pause Chat
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleConnectionAction(conn.id, "block")}
-                      className="inline-flex items-center gap-2 text-[#3D484E] hover:text-[#B85D3B]"
-                    >
-                      <Ban size={17} /> Stop Conversation
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* TAB 3: Gentle Daily Check-In */}
+        {/* TAB 2: Gentle Daily Check-In */}
         {activeTab === "checkin" && (
           <div className="bg-white border border-[#E5DDD0] rounded-3xl p-8 sm:p-10 shadow-sm space-y-6">
             <div className="max-w-2xl">
@@ -668,11 +456,11 @@ export default function ElderSupportPage() {
               >
                 <PhoneCall size={28} className="text-[#B85D3B]" />
                 <p className="text-xl font-bold text-[#1D2D35]">
-                  I&apos;d Love a Friendly Call
+                  I&apos;d Like a Helper Call
                 </p>
                 <p className="text-base text-[#3D484E]">
-                  Feeling a bit quiet today? A kind neighbour can call to say
-                  hello.
+                  Let a local volunteer know you&apos;d appreciate a quick
+                  check-in call today.
                 </p>
               </button>
 

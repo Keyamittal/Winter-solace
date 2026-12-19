@@ -170,6 +170,7 @@ export function AuthProvider({ children }) {
         selectRole,
         clearRole,
         signInAs,
+        updateProfile: updateActiveProfile,
         updatePrivacy,
         updateDisplayName,
         signOut,

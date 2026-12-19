@@ -1,24 +1,21 @@
 import { useState } from "react";
 import {
-  Heart,
   Menu,
   X,
-  ArrowLeftRight,
   UserCheck,
-  Sparkles,
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
+import WinterGarland from "../common/WinterGarland";
+import SolaceLogo from "../common/SolaceLogo";
 
 const ROLE_NAV_LINKS = {
   elder: [
     { to: "/elder", label: "Elder Home" },
-    { to: "/generations", label: "Friendly Chats & Recipes" },
     { to: "/impact", label: "Our Impact" },
   ],
   requester: [
     { to: "/request", label: "Ask for Help" },
-    { to: "/generations", label: "Friendly Chats" },
     { to: "/impact", label: "Our Impact" },
   ],
   reporter: [
@@ -41,7 +38,6 @@ const ROLE_NAV_LINKS = {
   ],
   default: [
     { to: "/impact", label: "Our Impact & Tree" },
-    { to: "/generations", label: "Generations Connect" },
   ],
 };
 
@@ -66,16 +62,14 @@ export default function Navbar() {
       >
         {/* Logo */}
         <Link to="/" className="flex items-center gap-3 shrink-0">
-          <div className="w-11 h-11 bg-[#B85D3B] rounded-full flex items-center justify-center shrink-0 shadow-sm">
-            <Heart size={20} className="text-white" fill="white" />
-          </div>
+          <SolaceLogo size={44} />
 
           <div>
             <span className="block text-2xl font-bold tracking-[0.12em] text-[#1D2D35] leading-none">
               SOLACE
             </span>
-            <span className="block text-[11px] tracking-[0.18em] uppercase text-[#5C6468] mt-1 font-medium">
-              The Gift of Warmth
+            <span className="block text-[11px] tracking-[0.14em] uppercase text-[#5C6468] mt-1 font-medium">
+              Where every heart finds warmth.
             </span>
           </div>
         </Link>
@@ -102,45 +96,24 @@ export default function Navbar() {
 
         {/* Right Actions */}
         <div className="hidden md:flex items-center gap-3 shrink-0">
-          {activeRole && !isStartPage && (
-            <Link
-              to="/"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-[#1D2D35] bg-[#F3ECE1] hover:bg-[#EAE0D0] border border-[#E5DDD0] px-4 py-2.5 rounded-full transition whitespace-nowrap"
-            >
-              <ArrowLeftRight size={15} className="text-[#B85D3B]" />
-              <span>Switch Role</span>
-            </Link>
-          )}
-
-          {activeRole && isStartPage ? (
-            <Link
-              to={activeRole.homePath}
-              className="inline-flex items-center gap-2 text-sm font-semibold text-white px-5 py-2.5 rounded-full transition whitespace-nowrap shadow-sm"
-              style={{ backgroundColor: activeRole.accent }}
-            >
-              <Sparkles size={15} />
-              <span>Continue as {activeRole.shortLabel}</span>
-            </Link>
-          ) : (
-            <Link
-              to="/login"
-              className="inline-flex items-center gap-2 text-[15px] font-semibold text-[#1D2D35] hover:text-[#B85D3B] transition-colors whitespace-nowrap px-3.5 py-2 rounded-full hover:bg-[#F3ECE1]"
-            >
-              {user ? (
-                <>
-                  <UserCheck size={17} style={{ color: activeRole?.accent || "#4A6B57" }} />
-                  <span>{user.displayName.split(" ")[0]}</span>
-                  {activeRole && (
-                    <span className="hidden xl:inline text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#F3ECE1] text-[#5C6468]">
-                      {activeRole.shortLabel}
-                    </span>
-                  )}
-                </>
-              ) : (
-                "My Profile"
-              )}
-            </Link>
-          )}
+          <Link
+            to="/login"
+            className="inline-flex items-center gap-2 text-[15px] font-semibold text-[#1D2D35] hover:text-[#B85D3B] transition-colors whitespace-nowrap px-3.5 py-2 rounded-full hover:bg-[#F3ECE1]"
+          >
+            {user ? (
+              <>
+                <UserCheck size={17} style={{ color: activeRole?.accent || "#4A6B57" }} />
+                <span>{user.displayName.split(" ")[0]}</span>
+                {activeRole && (
+                  <span className="hidden xl:inline text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#F3ECE1] text-[#5C6468]">
+                    {activeRole.shortLabel}
+                  </span>
+                )}
+              </>
+            ) : (
+              "My Profile"
+            )}
+          </Link>
         </div>
 
         {/* Mobile & Tablet Menu Toggle */}
@@ -203,28 +176,18 @@ export default function Navbar() {
                 {user ? `My Profile (${user.displayName})` : "My Profile & Privacy"}
               </Link>
 
-              {activeRole ? (
-                <Link
-                  to="/"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="inline-flex items-center justify-center gap-2 bg-[#1D2D35] text-white px-6 py-3.5 rounded-full text-base font-semibold hover:bg-[#B85D3B] transition duration-300"
-                >
-                  <ArrowLeftRight size={17} />
-                  Switch Role
-                </Link>
-              ) : (
-                <Link
-                  to="/impact"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="inline-flex items-center justify-center gap-2 bg-[#1D2D35] text-white px-6 py-3.5 rounded-full text-base font-semibold hover:bg-[#B85D3B] transition duration-300"
-                >
-                  See Community Impact
-                </Link>
-              )}
+              <Link
+                to="/impact"
+                onClick={() => setMobileMenuOpen(false)}
+                className="inline-flex items-center justify-center gap-2 bg-[#1D2D35] text-white px-6 py-3.5 rounded-full text-base font-semibold hover:bg-[#B85D3B] transition duration-300"
+              >
+                See Community Impact
+              </Link>
             </div>
           </div>
         </div>
       )}
+      <WinterGarland />
     </header>
   );
 }

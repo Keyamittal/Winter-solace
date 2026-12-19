@@ -2,8 +2,8 @@
 
 :root {
   font-family: "DM Sans", sans-serif;
-  color: #1D2D35;
-  background: #FBF8F3;
+  color: #102230;
+  background: #0C1823;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -18,8 +18,14 @@
   body {
     min-width: 320px;
     min-height: 100vh;
-    background-color: #FBF8F3;
-    color: #1D2D35;
+    background-color: #0C1823;
+    background-image:
+      radial-gradient(circle at 14% 10%, rgba(92, 152, 198, 0.28) 0%, transparent 42%),
+      radial-gradient(circle at 86% 14%, rgba(126, 182, 224, 0.18) 0%, transparent 40%),
+      radial-gradient(circle at 50% 62%, rgba(44, 82, 112, 0.26) 0%, transparent 64%),
+      linear-gradient(180deg, #09131D 0%, #102130 38%, #162E42 74%, #0B1722 100%);
+    background-attachment: fixed;
+    color: #102230;
     overflow-x: clip;
     font-size: 16px;
     line-height: 1.6;
@@ -28,5 +34,190 @@
   button,
   a {
     cursor: pointer;
+  }
+}
+
+/* Sharp edges for all boxes, cards, image frames, and form inputs */
+[class*="rounded-lg"],
+[class*="rounded-xl"],
+[class*="rounded-2xl"],
+[class*="rounded-3xl"],
+[class*="rounded-["] {
+  border-radius: 0px;
+}
+
+/* Layered shades of winter blue — darker outer panels, lighter inner cards */
+.bg-white,
+.bg-white\/95 {
+  background-color: #A9C2D8;
+  background-image:
+    radial-gradient(circle at 96% 6%, rgba(208, 229, 246, 0.28) 0%, transparent 40%),
+    linear-gradient(180deg, #B2CADF 0%, #A0BAD2 100%);
+  border-top: 1px solid rgba(218, 236, 250, 0.42);
+}
+
+.bg-\[\#FAF7F0\],
+.bg-\[\#FBF8F3\] {
+  background-color: #C3D7E8;
+  background-image: linear-gradient(180deg, #C9DCEB 0%, #BCD1E3 100%);
+}
+
+.bg-\[\#F3ECE1\] {
+  background-color: rgba(222, 236, 248, 0.55);
+}
+
+.bg-\[\#FBF8F3\]\/95 {
+  background-color: rgba(169, 194, 216, 0.94);
+  backdrop-filter: blur(8px);
+}
+
+/* Unify warm terracotta / brown / amber surfaces into cohesive winter blues */
+.bg-\[\#B85D3B\],
+.bg-\[\#9A6E28\],
+.bg-\[\#4A6B57\],
+.bg-\[\#3B5947\] {
+  background-color: #244966;
+}
+
+.hover\:bg-\[\#9C492B\]:hover,
+.hover\:bg-\[\#B85D3B\]:hover,
+.hover\:bg-\[\#7F591D\]:hover,
+.hover\:bg-\[\#3B5947\]:hover {
+  background-color: #1A374E;
+}
+
+.bg-\[\#F4E7DC\],
+.bg-\[\#F7EEDB\],
+.bg-\[\#E6EFE8\],
+.bg-\[\#E7ECEE\] {
+  background-color: #D5E5F2;
+}
+
+.text-\[\#B85D3B\],
+.text-\[\#9A6E28\],
+.text-\[\#4A6B57\],
+.text-\[\#3B5947\],
+.text-\[\#5E4335\],
+.text-\[\#8C3D21\] {
+  color: #1E4463;
+}
+
+.hover\:text-\[\#B85D3B\]:hover {
+  color: #163752;
+}
+
+.border-\[\#E5DDD0\],
+.border-\[\#D8CFC2\] {
+  border-color: #88A9C4;
+}
+
+.border-\[\#B85D3B\],
+.border-\[\#4A6B57\],
+.border-\[\#9A6E28\] {
+  border-color: #2E5B7D;
+}
+
+.border-\[\#B85D3B\]\/30,
+.border-\[\#B85D3B\]\/35,
+.border-\[\#B85D3B\]\/40,
+.border-\[\#4A6B57\]\/30 {
+  border-color: rgba(36, 73, 102, 0.35);
+}
+
+.accent-\[\#B85D3B\],
+.accent-\[\#4A6B57\] {
+  accent-color: #244966;
+}
+
+/* Crisp ice-blue & deep-navy inner typography */
+.text-\[\#1D2D35\] {
+  color: #0F2231;
+}
+
+.text-\[\#3D484E\] {
+  color: #233B4E;
+}
+
+.text-\[\#5C6468\] {
+  color: #355168;
+}
+
+/* Footer harmonized to deepest midnight blue */
+footer.bg-\[\#1D2D35\] {
+  background-color: #09131D;
+  border-top: 1px solid rgba(142, 184, 218, 0.25);
+}
+
+footer .text-\[\#E6B86A\],
+footer .hover\:text-\[\#E6B86A\]:hover {
+  color: #8EC2E6;
+}
+
+/* Subtle natural winter desaturation (keeps skin tones natural) */
+main img {
+  filter: saturate(0.72) contrast(1.05) brightness(0.95);
+  outline: 1px solid rgba(190, 222, 245, 0.42);
+  outline-offset: -1px;
+  transition: filter 0.4s ease, transform 0.5s ease;
+}
+
+main img:hover {
+  filter: saturate(0.9) contrast(1.04) brightness(0.99);
+}
+
+/* Soft deep-winter elevation shadows */
+.shadow-sm,
+.shadow-md,
+.shadow-lg {
+  box-shadow: 0 12px 30px rgba(3, 10, 18, 0.38);
+}
+
+/* Luminous drifting winter snow */
+.snowflake {
+  position: absolute;
+  top: -12px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #e9f3fb 68%, rgba(255, 255, 255, 0.35) 100%);
+  box-shadow: 0 0 8px rgba(226, 240, 255, 0.9);
+  animation-name: solace-snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@keyframes solace-snow-fall {
+  0% {
+    transform: translate3d(0, -10px, 0);
+  }
+  50% {
+    transform: translate3d(var(--snow-drift, 18px), 52vh, 0);
+  }
+  100% {
+    transform: translate3d(calc(var(--snow-drift, 18px) * -0.5), 104vh, 0);
+  }
+}
+
+/* Warm fairy-light twinkle for Christmas Tree of Kindness & winter garland */
+.tree-fairy-light {
+  animation: solace-twinkle 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes solace-twinkle {
+  0% {
+    opacity: 0.45;
+    transform: scale(0.88);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowfall-layer {
+    display: none;
+  }
+  .tree-fairy-light {
+    animation: none;
   }
 }

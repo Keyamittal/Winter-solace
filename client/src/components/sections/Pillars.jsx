@@ -19,17 +19,17 @@ const pillars = [
     },
     {
         number: "02",
-        title: "Warmth for the Heart",
-        subtitle: "Conversations, recipes & friendship",
+        title: "Care for Elders",
+        subtitle: "Simple winter support & check-ins",
         description:
-            "Elders with stories to tell meet students and neighbours who miss home. Share a warm chat, a memory, or a family recipe.",
-        actionLabel: "Make a Friend",
+            "A calm, easy-to-read space where elders living alone can ask for warm blankets, meals, or gentle check-ins from local helpers.",
+        actionLabel: "Open Elder Space",
         image: "/images/elder-smile.jpg",
         imageAlt: "Smiling older woman in warm winter clothing",
         icon: Users,
         color: "#4A6B57",
         background: "#E6EFE8",
-        to: "/generations",
+        to: "/elder",
     },
     {
         number: "03",
@@ -49,19 +49,19 @@ const pillars = [
 
 export default function Pillars() {
     return (
-        <section id="pillars" className="bg-white py-20 md:py-24 px-6 sm:px-8 lg:px-12 border-y border-[#E5DDD0]/60">
+        <section id="pillars" className="bg-[#0E1E2A]/60 py-20 md:py-24 px-6 sm:px-8 lg:px-12 border-y border-white/10">
             <div className="max-w-7xl mx-auto">
                 <div className="text-center max-w-2xl mx-auto mb-14 md:mb-16">
-                    <span className="text-sm tracking-[0.2em] uppercase font-bold text-[#B85D3B]">
+                    <span className="text-sm tracking-[0.2em] uppercase font-bold text-[#8EC2E6]">
                         How SOLACE Helps
                     </span>
 
-                    <h2 className="font-['Playfair_Display'] text-3xl sm:text-4xl md:text-5xl text-[#1D2D35] mt-4 leading-tight">
+                    <h2 className="font-['Playfair_Display'] text-3xl sm:text-4xl md:text-5xl text-[#EEF5FB] mt-4 leading-tight">
                         Warmth comes in
-                        <span className="italic text-[#B85D3B]"> many forms.</span>
+                        <span className="italic text-[#7EB8E2]"> many forms.</span>
                     </h2>
 
-                    <p className="text-lg text-[#3D484E] leading-relaxed mt-5">
+                    <p className="text-lg text-[#C4DAE9] leading-relaxed mt-5">
                         Sometimes warmth is a thick blanket. Sometimes it is a friendly
                         phone call. And sometimes it is simply knowing someone cares.
                     </p>

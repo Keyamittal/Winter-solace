@@ -63,43 +63,12 @@ export default function LandingPage() {
   };
 
   return (
-    <main className="min-h-screen w-full overflow-x-clip bg-[#FAF7F0]">
+    <main className="min-h-screen w-full overflow-x-clip bg-transparent">
       <Navbar />
 
       {/* Starting Interface: Winter Photo Showcase + Separate Role Selector */}
-      <section className="relative px-6 sm:px-8 lg:px-12 pt-10 pb-16 md:pt-14 md:pb-24 bg-gradient-to-b from-[#FBF8F3] via-[#FAF7F0] to-[#F3ECE1]/60">
+      <section className="relative px-6 sm:px-8 lg:px-12 pt-10 pb-16 md:pt-14 md:pb-24 bg-transparent">
         <div className="max-w-7xl mx-auto">
-          {/* Returning user banner if they already selected a role */}
-          {activeRole && (
-            <div className="mb-8 rounded-2xl bg-white border border-[#E5DDD0] px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
-              <div className="flex items-center gap-3">
-                <span
-                  className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
-                  style={{ backgroundColor: activeRole.surface, color: activeRole.accent }}
-                >
-                  <CheckCircle2 size={20} />
-                </span>
-                <div>
-                  <p className="text-xs uppercase tracking-wider font-bold text-[#5C6468]">
-                    Active Profile Mode
-                  </p>
-                  <p className="text-base font-semibold text-[#1D2D35]">
-                    You are currently browsing as{" "}
-                    <span style={{ color: activeRole.accent }}>{activeRole.title}</span>
-                  </p>
-                </div>
-              </div>
-              <Link
-                to={activeRole.homePath}
-                className="inline-flex items-center justify-center gap-2 text-white px-5 py-2.5 rounded-full text-sm font-semibold transition hover:opacity-90 shrink-0"
-                style={{ backgroundColor: activeRole.accent }}
-              >
-                Open My Page
-                <ArrowRight size={16} />
-              </Link>
-            </div>
-          )}
-
           {/* Top Grid: Welcome Copy + Winter Photography + Role Options */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             {/* Left Column: Heading + Separate Role Cards */}
@@ -109,20 +78,20 @@ export default function LandingPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6 }}
               >
-                <div className="inline-flex items-center gap-2 bg-[#F3ECE1] border border-[#E5DDD0] px-4 py-2 rounded-full mb-5">
-                  <Snowflake size={16} className="text-[#B85D3B] shrink-0" />
-                  <span className="text-sm tracking-wide text-[#5E4335] font-semibold">
+                <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-xs border border-[#8EC2E6]/35 px-4 py-2 rounded-full mb-5">
+                  <Snowflake size={16} className="text-[#8EC2E6] shrink-0" />
+                  <span className="text-sm tracking-wide text-[#DCECF8] font-semibold">
                     SOLACE • Winter Care &amp; Community Warmth
                   </span>
                 </div>
 
-                <h1 className="font-['Playfair_Display'] text-4xl sm:text-5xl lg:text-[3.5rem] leading-[1.12] text-[#1D2D35]">
+                <h1 className="font-['Playfair_Display'] text-4xl sm:text-5xl lg:text-[3.5rem] leading-[1.12] text-[#EEF5FB]">
                   Welcome. Tell us{" "}
-                  <span className="italic text-[#B85D3B]">who you are</span>{" "}
+                  <span className="italic text-[#7EB8E2]">who you are</span>{" "}
                   today.
                 </h1>
 
-                <p className="mt-4 text-lg md:text-xl leading-relaxed text-[#3D484E] max-w-2xl">
+                <p className="mt-4 text-lg md:text-xl leading-relaxed text-[#C4DAE9] max-w-2xl">
                   Choose one option below. The website will open a simple,
                   dedicated experience built specifically for what you need —
                   so you can find everything in one click.
@@ -290,20 +259,20 @@ export default function LandingPage() {
       </section>
 
       {/* Winter Photo Stories Strip */}
-      <section className="bg-white py-16 md:py-20 px-6 sm:px-8 lg:px-12 border-y border-[#E5DDD0]/70">
+      <section className="bg-[#0E1E2A]/65 py-16 md:py-20 px-6 sm:px-8 lg:px-12 border-y border-white/10">
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
             <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-2 text-sm tracking-[0.18em] uppercase font-bold text-[#B85D3B]">
+              <span className="inline-flex items-center gap-2 text-sm tracking-[0.18em] uppercase font-bold text-[#8EC2E6]">
                 <Camera size={15} />
                 Moments of Winter Warmth
               </span>
-              <h2 className="font-['Playfair_Display'] text-3xl sm:text-4xl text-[#1D2D35] mt-2 leading-tight">
+              <h2 className="font-['Playfair_Display'] text-3xl sm:text-4xl text-[#EEF5FB] mt-2 leading-tight">
                 Why we separate every{" "}
-                <span className="italic text-[#B85D3B]">journey.</span>
+                <span className="italic text-[#7EB8E2]">journey.</span>
               </h2>
             </div>
-            <p className="text-base text-[#3D484E] max-w-md leading-relaxed">
+            <p className="text-base text-[#C4DAE9] max-w-md leading-relaxed">
               An elder asking for a blanket shouldn&apos;t have to search through
               volunteer forms. Pick your path above, and SOLACE shows only what
               matters to you.

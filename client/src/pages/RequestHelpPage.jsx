@@ -81,7 +81,7 @@ export default function RequestHelpPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF7F0] overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-transparent overflow-x-clip">
       <Navbar />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-6 sm:px-8 lg:px-12 py-10 md:py-14">

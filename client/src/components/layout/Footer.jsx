@@ -1,5 +1,5 @@
-import { Heart } from "lucide-react";
 import { Link } from "react-router-dom";
+import SolaceLogo from "../common/SolaceLogo";
 
 export default function Footer() {
   return (
@@ -8,15 +8,13 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-white/15">
           <div>
             <Link to="/" className="inline-flex items-center gap-3">
-              <div className="w-10 h-10 bg-[#B85D3B] rounded-full flex items-center justify-center">
-                <Heart size={18} className="text-white" fill="white" />
-              </div>
+              <SolaceLogo size={42} />
               <div>
                 <span className="block text-xl font-bold tracking-[0.12em] text-white leading-none">
                   SOLACE
                 </span>
-                <span className="block text-[11px] tracking-[0.18em] uppercase text-[#C9C2B6] mt-1">
-                  The Gift of Warmth
+                <span className="block text-[11px] tracking-[0.14em] uppercase text-[#C9C2B6] mt-1">
+                  Where every heart finds warmth.
                 </span>
               </div>
             </Link>

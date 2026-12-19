@@ -23,11 +23,17 @@ export function listMatches() {
   }
   if (changed) writeDb(db);
 
-  const enriched = db.matches.map((m) => ({
-    ...m,
-    donation: db.donations.find((d) => d.id === m.donationId) || null,
-    request: db.requests.find((r) => r.id === m.requestId) || null,
-  }));
+  const enriched = db.matches.map((m) => {
+    const reqRecord = db.requests.find((r) => r.id === m.requestId) || null;
+    const safeRequest = reqRecord
+      ? (({ safeContactMethod: _omit, ...rest }) => rest)(reqRecord)
+      : null;
+    return {
+      ...m,
+      donation: db.donations.find((d) => d.id === m.donationId) || null,
+      request: safeRequest,
+    };
+  });
 
   return { matches: enriched };
 }
