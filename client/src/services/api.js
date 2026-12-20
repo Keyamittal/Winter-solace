@@ -204,6 +204,11 @@ export const api = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+  loginUser: (payload) =>
+    request("/auth/login", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
   updateUser: (id, payload) =>
     request(`/users/${id}`, {
       method: "PATCH",

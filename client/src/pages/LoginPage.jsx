@@ -39,7 +39,7 @@ export default function LoginPage() {
     connections,
     activeRole,
     createAccount,
-    switchUser,
+    loginAccount,
     updateProfile,
     updatePrivacy,
     sendConnectionRequest,
@@ -48,9 +48,10 @@ export default function LoginPage() {
     signOut,
   } = useAuth();
 
-  const [authMode, setAuthMode] = useState(
-    allUsers.length > 0 ? "signin" : "signup"
-  );
+  const [authMode, setAuthMode] = useState("signin");
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState("");
+  const [loginForm, setLoginForm] = useState({ username: "", password: "" });
   const [tab, setTab] = useState("connections");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -65,6 +66,8 @@ export default function LoginPage() {
 
   const [signupForm, setSignupForm] = useState({
     displayName: "",
+    username: "",
+    password: "",
     age: "",
     experience: "general", // "general" | "elder" — explicit user choice
     role: "donor",
@@ -124,31 +127,58 @@ export default function LoginPage() {
     };
   }, [user?.id]);
 
-  const handleCreateAccount = (e) => {
+  const handleCreateAccount = async (e) => {
     e.preventDefault();
     if (!signupForm.displayName.trim()) return;
-    const wantsElder = signupForm.experience === "elder";
-    const created = createAccount({
-      displayName: signupForm.displayName.trim(),
-      age: signupForm.age ? Number(signupForm.age) : null,
-      isElder: wantsElder,
-      role: wantsElder ? "elder" : signupForm.role,
-      generalArea: signupForm.generalArea.trim() || "North Ward",
-      language: signupForm.language.trim() || "English",
-      bio: signupForm.bio.trim(),
-    });
-    setNotice(`Welcome, ${created.displayName}! Your profile is ready.`);
-    setSignupForm({
-      displayName: "",
-      age: "",
-      experience: "general",
-      role: "donor",
-      generalArea: "",
-      language: "English, Hindi",
-      bio: "",
-    });
-    setTab("connections");
-    navigate("/");
+    setAuthBusy(true);
+    setAuthError("");
+    try {
+      const wantsElder = signupForm.experience === "elder";
+      const created = await createAccount({
+        displayName: signupForm.displayName.trim(),
+        username: signupForm.username,
+        password: signupForm.password,
+        age: signupForm.age ? Number(signupForm.age) : null,
+        isElder: wantsElder,
+        role: wantsElder ? "elder" : signupForm.role,
+        generalArea: signupForm.generalArea.trim() || "North Ward",
+        language: signupForm.language.trim() || "English",
+        bio: signupForm.bio.trim(),
+      });
+      setNotice(`Welcome, ${created.displayName}! Your profile is ready.`);
+      setSignupForm({
+        displayName: "",
+        username: "",
+        password: "",
+        age: "",
+        experience: "general",
+        role: "donor",
+        generalArea: "",
+        language: "English, Hindi",
+        bio: "",
+      });
+      setTab("connections");
+      navigate("/");
+    } catch (err) {
+      setAuthError(err.message || "Could not create your account.");
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setAuthBusy(true);
+    setAuthError("");
+    try {
+      await loginAccount(loginForm);
+      setLoginForm({ username: "", password: "" });
+      navigate("/");
+    } catch (err) {
+      setAuthError(err.message || "Invalid username or password.");
+    } finally {
+      setAuthBusy(false);
+    }
   };
 
   const handleSaveProfile = (e) => {
@@ -177,7 +207,8 @@ export default function LoginPage() {
   const handleSignOut = () => {
     signOut();
     setActiveChatId(null);
-    setAuthMode(allUsers.length > 0 ? "signin" : "signup");
+    setAuthError("");
+    setAuthMode("signin");
   };
 
   // Signed-out screen: sleek centered Login / Create Account card
@@ -202,7 +233,10 @@ export default function LoginPage() {
             <div className="grid grid-cols-2 border border-[#4F6E88] bg-[#FAF7F0] p-1 mb-6">
               <button
                 type="button"
-                onClick={() => setAuthMode("signin")}
+                onClick={() => {
+                  setAuthMode("signin");
+                  setAuthError("");
+                }}
                 className={`py-2 text-xs font-semibold transition ${
                   authMode === "signin"
                     ? "bg-[#1B3B54] text-white"
@@ -213,7 +247,10 @@ export default function LoginPage() {
               </button>
               <button
                 type="button"
-                onClick={() => setAuthMode("signup")}
+                onClick={() => {
+                  setAuthMode("signup");
+                  setAuthError("");
+                }}
                 className={`py-2 text-xs font-semibold transition ${
                   authMode === "signup"
                     ? "bg-[#1B3B54] text-white"
@@ -224,54 +261,57 @@ export default function LoginPage() {
               </button>
             </div>
 
-            {authMode === "signin" ? (
-              <div className="space-y-4">
-                {allUsers.length === 0 ? (
-                  <div className="bg-[#FAF7F0] border border-[#4F6E88] p-5 text-center space-y-3">
-                    <p className="text-sm text-[#142838]">
-                      No accounts created on this browser yet.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setAuthMode("signup")}
-                      className="inline-flex items-center gap-1.5 bg-[#1B3B54] text-white px-5 py-2 text-xs font-semibold hover:bg-[#132A3C] transition"
-                    >
-                      Create your first profile
-                      <ArrowRight size={13} />
-                    </button>
-                  </div>
-                ) : (
-                  <div className="divide-y divide-[#4F6E88]/45 border border-[#4F6E88] bg-[#FAF7F0]">
-                    {allUsers.map((u) => (
-                      <button
-                        key={u.id}
-                        type="button"
-                        onClick={() => {
-                          switchUser(u.id);
-                          navigate("/");
-                        }}
-                        className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[#B4CADE]/40 transition"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-9 h-9 rounded-full bg-[#1B3B54] text-white text-xs font-bold flex items-center justify-center shrink-0">
-                            {getInitials(u.displayName)}
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-sm font-semibold text-[#091622] truncate">
-                              {u.displayName}
-                            </p>
-                            <p className="text-xs text-[#1F394F] truncate">
-                              {u.isElder ? "Elder View" : u.roleLabel}
-                              {u.age ? ` · Age ${u.age}` : ""}
-                            </p>
-                          </div>
-                        </div>
-                        <ArrowRight size={15} className="text-[#13314A] shrink-0" />
-                      </button>
-                    ))}
-                  </div>
-                )}
+            {authError && (
+              <div className="mb-4 bg-[#F4E7DC] border border-[#B85D3B]/40 px-3.5 py-2.5 text-xs text-[#8C3D21]">
+                {authError}
               </div>
+            )}
+
+            {authMode === "signin" ? (
+              <form onSubmit={handleLogin} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-[#091622] mb-1">
+                    Username
+                  </label>
+                  <input
+                    required
+                    type="text"
+                    autoComplete="username"
+                    value={loginForm.username}
+                    onChange={(e) =>
+                      setLoginForm({ ...loginForm, username: e.target.value })
+                    }
+                    placeholder="Enter your username"
+                    className="w-full border border-[#4F6E88] bg-[#FAF7F0] px-3.5 py-2.5 text-sm text-[#091622] placeholder:text-[#355168] focus:outline-none focus:border-[#1B3B54]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#091622] mb-1">
+                    Password
+                  </label>
+                  <input
+                    required
+                    type="password"
+                    autoComplete="current-password"
+                    value={loginForm.password}
+                    onChange={(e) =>
+                      setLoginForm({ ...loginForm, password: e.target.value })
+                    }
+                    placeholder="Enter your password"
+                    className="w-full border border-[#4F6E88] bg-[#FAF7F0] px-3.5 py-2.5 text-sm text-[#091622] placeholder:text-[#355168] focus:outline-none focus:border-[#1B3B54]"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={authBusy}
+                  className="w-full inline-flex items-center justify-center gap-1.5 bg-[#1B3B54] text-white py-3 text-sm font-semibold hover:bg-[#132A3C] transition disabled:opacity-60"
+                >
+                  {authBusy ? "Signing in..." : "Sign In"}
+                  {!authBusy && <ArrowRight size={14} />}
+                </button>
+              </form>
             ) : (
               <form onSubmit={handleCreateAccount} className="space-y-4">
                 <div>
@@ -291,6 +331,49 @@ export default function LoginPage() {
                     placeholder="Enter your name"
                     className="w-full border border-[#4F6E88] bg-[#FAF7F0] px-3.5 py-2.5 text-sm text-[#091622] placeholder:text-[#355168] focus:outline-none focus:border-[#1B3B54]"
                   />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#091622] mb-1">
+                      Username
+                    </label>
+                    <input
+                      required
+                      type="text"
+                      autoComplete="username"
+                      minLength={3}
+                      value={signupForm.username}
+                      onChange={(e) =>
+                        setSignupForm({
+                          ...signupForm,
+                          username: e.target.value,
+                        })
+                      }
+                      placeholder="e.g., keya"
+                      className="w-full border border-[#4F6E88] bg-[#FAF7F0] px-3 py-2.5 text-sm text-[#091622] placeholder:text-[#355168] focus:outline-none focus:border-[#1B3B54]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#091622] mb-1">
+                      Password
+                    </label>
+                    <input
+                      required
+                      type="password"
+                      autoComplete="new-password"
+                      minLength={4}
+                      value={signupForm.password}
+                      onChange={(e) =>
+                        setSignupForm({
+                          ...signupForm,
+                          password: e.target.value,
+                        })
+                      }
+                      placeholder="Min 4 chars"
+                      className="w-full border border-[#4F6E88] bg-[#FAF7F0] px-3 py-2.5 text-sm text-[#091622] placeholder:text-[#355168] focus:outline-none focus:border-[#1B3B54]"
+                    />
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">

@@ -57,6 +57,32 @@ function stripPrivateFields(request) {
   return rest;
 }
 
+function normalizeUsername(raw) {
+  return String(raw || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "");
+}
+
+function hashPassword(password, salt = crypto.randomBytes(16).toString("hex")) {
+  const hash = crypto.scryptSync(String(password), salt, 64).toString("hex");
+  return { salt, hash };
+}
+
+function verifyPassword(password, salt, expectedHash) {
+  if (!salt || !expectedHash) return false;
+  const candidate = crypto.scryptSync(String(password), salt, 64);
+  const expected = Buffer.from(expectedHash, "hex");
+  if (candidate.length !== expected.length) return false;
+  return crypto.timingSafeEqual(candidate, expected);
+}
+
+function sanitizeUser(user) {
+  if (!user) return null;
+  const { passwordHash: _ph, passwordSalt: _ps, ...safe } = user;
+  return safe;
+}
+
 async function scanAll(tableName) {
   const res = await doc.send(new ScanCommand({ TableName: tableName }));
   return (res.Items || []).sort((a, b) =>
@@ -898,17 +924,39 @@ export const handler = async (event) => {
       return respond(200, { task });
     }
 
-    // Users (cross-device profiles)
+    // Users (cross-device profiles with salted password auth)
     if (method === "GET" && path === "/api/users") {
       const users = await scanAll(TABLES.users);
-      return respond(200, { users });
+      return respond(200, { users: users.map(sanitizeUser) });
     }
 
     if (method === "POST" && path === "/api/users") {
       const displayName = String(body.displayName || "").trim();
+      const username = normalizeUsername(body.username);
+      const password = String(body.password || "");
+
       if (!displayName) {
-        return respond(400, { error: "displayName is required" });
+        return respond(400, { error: "Full name is required" });
       }
+      if (!username || username.length < 3) {
+        return respond(400, {
+          error: "Username must be at least 3 characters",
+        });
+      }
+      if (password.length < 4) {
+        return respond(400, {
+          error: "Password must be at least 4 characters",
+        });
+      }
+
+      const existingUsers = await scanAll(TABLES.users);
+      if (existingUsers.some((u) => normalizeUsername(u.username) === username)) {
+        return respond(409, {
+          error: "That username is already taken. Please choose another.",
+        });
+      }
+
+      const { salt, hash } = hashPassword(password);
       const now = new Date().toISOString();
       const isElder = Boolean(body.isElder);
       const numericAge = Number(body.age);
@@ -917,6 +965,9 @@ export const handler = async (event) => {
           body.id && String(body.id).startsWith("usr_")
             ? String(body.id)
             : createId("usr"),
+        username,
+        passwordSalt: salt,
+        passwordHash: hash,
         displayName,
         age: Number.isFinite(numericAge) && numericAge > 0 ? numericAge : null,
         isElder,
@@ -937,7 +988,30 @@ export const handler = async (event) => {
         updatedAt: now,
       };
       await doc.send(new PutCommand({ TableName: TABLES.users, Item: user }));
-      return respond(201, { user });
+      return respond(201, { user: sanitizeUser(user) });
+    }
+
+    if (method === "POST" && path === "/api/auth/login") {
+      const username = normalizeUsername(body.username);
+      const password = String(body.password || "");
+      if (!username || !password) {
+        return respond(400, {
+          error: "Username and password are required",
+        });
+      }
+
+      const existingUsers = await scanAll(TABLES.users);
+      const found = existingUsers.find(
+        (u) => normalizeUsername(u.username) === username
+      );
+      if (
+        !found ||
+        !verifyPassword(password, found.passwordSalt, found.passwordHash)
+      ) {
+        return respond(401, { error: "Invalid username or password" });
+      }
+
+      return respond(200, { user: sanitizeUser(found) });
     }
 
     const userMatch = path.match(/^\/api\/users\/([^/]+)$/);
@@ -962,6 +1036,9 @@ export const handler = async (event) => {
         ...existing,
         ...body,
         id: userId,
+        username: existing.username,
+        passwordHash: existing.passwordHash,
+        passwordSalt: existing.passwordSalt,
         age: Number.isFinite(nextAge) && nextAge > 0 ? nextAge : null,
         isElder,
         generation: isElder ? "elder" : "young",
@@ -971,7 +1048,7 @@ export const handler = async (event) => {
         updatedAt: new Date().toISOString(),
       };
       await doc.send(new PutCommand({ TableName: TABLES.users, Item: updated }));
-      return respond(200, { user: updated });
+      return respond(200, { user: sanitizeUser(updated) });
     }
 
     // Connections & In-App Chat (cross-device)

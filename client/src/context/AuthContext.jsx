@@ -121,8 +121,10 @@ export function AuthProvider({ children }) {
     }
   };
 
-  const createAccount = ({
+  const createAccount = async ({
     displayName,
+    username,
+    password,
     age,
     role,
     isElder: preferredElder,
@@ -130,6 +132,18 @@ export function AuthProvider({ children }) {
     language,
     bio,
   }) => {
+    const cleanUsername = String(username || "")
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, "");
+    const cleanPassword = String(password || "");
+    if (!cleanUsername || cleanUsername.length < 3) {
+      throw new Error("Username must be at least 3 characters.");
+    }
+    if (cleanPassword.length < 4) {
+      throw new Error("Password must be at least 4 characters.");
+    }
+
     const numericAge = Number(age);
     const isElder =
       typeof preferredElder === "boolean"
@@ -142,8 +156,10 @@ export function AuthProvider({ children }) {
         : "donor";
     const roleMeta = ROLE_PATHS.find((r) => r.key === chosenRole) || ROLE_PATHS[0];
 
-    const newUser = {
+    const payload = {
       id: makeId("usr"),
+      username: cleanUsername,
+      password: cleanPassword,
       displayName: (displayName || "").trim(),
       age: Number.isFinite(numericAge) && numericAge > 0 ? numericAge : null,
       isElder,
@@ -158,23 +174,62 @@ export function AuthProvider({ children }) {
       createdAt: new Date().toISOString(),
     };
 
-    const nextUsers = [newUser, ...allUsers.filter((u) => u.id !== newUser.id)];
+    const res = await api.createUser(payload);
+    const createdUser = res?.user;
+    if (!createdUser) {
+      throw new Error("Could not create your account right now.");
+    }
+
+    const nextUsers = [
+      createdUser,
+      ...allUsers.filter((u) => u.id !== createdUser.id),
+    ];
     persistUsers(nextUsers);
-    setActiveUserId(newUser.id);
-    setActiveRoleKey(newUser.role);
+    setActiveUserId(createdUser.id);
+    setActiveRoleKey(createdUser.role);
     try {
-      localStorage.setItem(ACTIVE_USER_KEY, newUser.id);
-      localStorage.setItem(ACTIVE_ROLE_KEY, newUser.role);
+      localStorage.setItem(ACTIVE_USER_KEY, createdUser.id);
+      localStorage.setItem(ACTIVE_ROLE_KEY, createdUser.role);
     } catch {
       // ignore
     }
 
-    // Persist new profile to DynamoDB for cross-device sync
-    api.createUser(newUser).catch(() => {
-      // keep local copy if offline
-    });
+    return createdUser;
+  };
 
-    return newUser;
+  const loginAccount = async ({ username, password }) => {
+    const cleanUsername = String(username || "")
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, "");
+    const cleanPassword = String(password || "");
+    if (!cleanUsername || !cleanPassword) {
+      throw new Error("Please enter both your username and password.");
+    }
+
+    const res = await api.loginUser({
+      username: cleanUsername,
+      password: cleanPassword,
+    });
+    const loggedIn = res?.user;
+    if (!loggedIn) {
+      throw new Error("Invalid username or password.");
+    }
+
+    const nextUsers = [
+      loggedIn,
+      ...allUsers.filter((u) => u.id !== loggedIn.id),
+    ];
+    persistUsers(nextUsers);
+    setActiveUserId(loggedIn.id);
+    setActiveRoleKey(loggedIn.role);
+    try {
+      localStorage.setItem(ACTIVE_USER_KEY, loggedIn.id);
+      localStorage.setItem(ACTIVE_ROLE_KEY, loggedIn.role);
+    } catch {
+      // ignore
+    }
+    return loggedIn;
   };
 
   const switchUser = (userId) => {
@@ -328,6 +383,7 @@ export function AuthProvider({ children }) {
         selectRole,
         clearRole,
         createAccount,
+        loginAccount,
         switchUser,
         signInAs,
         updateProfile: updateActiveProfile,
