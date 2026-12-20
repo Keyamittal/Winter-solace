@@ -3,10 +3,20 @@ import { ROLE_PATHS } from "../data/roles";
 import { AuthContext } from "../hooks/useAuth";
 import { api } from "../services/api";
 
-const ACTIVE_ROLE_KEY = "solace_active_role_v2";
-const ACTIVE_USER_KEY = "solace_active_user_v2";
-const USERS_KEY = "solace_users_v2";
-const CONNECTIONS_KEY = "solace_connections_v2";
+const ACTIVE_ROLE_KEY = "solace_active_role_v3";
+const ACTIVE_USER_KEY = "solace_active_user_v3";
+const USERS_KEY = "solace_users_v3";
+const CONNECTIONS_KEY = "solace_connections_v3";
+
+// Clear legacy local-only profile caches so the app starts fresh with live DynamoDB sync
+try {
+  localStorage.removeItem("solace_active_role_v2");
+  localStorage.removeItem("solace_active_user_v2");
+  localStorage.removeItem("solace_users_v2");
+  localStorage.removeItem("solace_connections_v2");
+} catch {
+  // ignore storage errors
+}
 
 function loadJson(key, fallback) {
   try {

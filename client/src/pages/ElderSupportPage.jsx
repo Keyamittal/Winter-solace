@@ -230,10 +230,10 @@ export default function ElderSupportPage() {
     <div className="min-h-screen flex flex-col bg-transparent overflow-x-clip">
       <Navbar />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-6 sm:px-8 lg:px-12 py-8 md:py-11">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-6 sm:px-8 lg:px-12 py-10 md:py-14">
         {/* Warm Reassuring Elder Hero with Winter Photos */}
-        <section className="bg-white border border-[#E5DDD0] rounded-[2rem] overflow-hidden shadow-sm mb-7 lg:h-[500px]">
-          <div className="flex flex-col lg:flex-row h-full items-stretch">
+        <section className="bg-white border border-[#E5DDD0] rounded-[2rem] overflow-hidden shadow-sm mb-7 sm:h-[500px]">
+          <div className="flex flex-col sm:flex-row h-full items-stretch">
             <div className="flex-1 p-7 sm:p-10 flex flex-col justify-center">
               <h1 className="font-['Playfair_Display'] text-3xl sm:text-5xl text-[#1D2D35] leading-tight">
                 You are warm, heard, and{" "}
@@ -251,7 +251,7 @@ export default function ElderSupportPage() {
               </p>
             </div>
 
-            <div className="lg:w-[600px] h-96 lg:h-[500px] shrink-0 grid grid-cols-2">
+            <div className="sm:w-[380px] h-96 sm:h-[500px] shrink-0 grid grid-cols-2">
               <div className="overflow-hidden h-full">
                 <img
                   src="/images/elder-porch-snow.jpg"
