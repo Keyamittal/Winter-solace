@@ -1,14 +1,11 @@
 import { useEffect, useState } from "react";
 import {
-  Heart,
   PhoneCall,
   Soup,
   CheckCircle2,
-  ShieldCheck,
   Sparkles,
   BedDouble,
   Shirt,
-  Clock,
   Coffee,
 } from "lucide-react";
 import Navbar from "../components/layout/Navbar";
@@ -225,9 +222,9 @@ export default function ElderSupportPage() {
     }
   };
 
-  const myElderRequests = requests.filter(
-    (r) => r.requestKind === "elder" || r.requesterId === user?.id
-  );
+  const myElderRequests = user?.id
+    ? requests.filter((r) => r.requesterId === user.id)
+    : [];
 
   return (
     <div className="min-h-screen flex flex-col bg-transparent overflow-x-clip">
@@ -235,50 +232,38 @@ export default function ElderSupportPage() {
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-6 sm:px-8 lg:px-12 py-8 md:py-11">
         {/* Warm Reassuring Elder Hero with Winter Photos */}
-        <section className="bg-white border border-[#E5DDD0] rounded-[2rem] overflow-hidden shadow-sm mb-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
-            <div className="lg:col-span-7 p-6 sm:p-8">
-              <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#4A6B57] bg-[#E6EFE8] px-3.5 py-1 rounded-full">
-                <Heart size={13} />
-                Calm &amp; Simple Elder Space
-              </span>
-
-              <h1 className="font-['Playfair_Display'] text-3xl sm:text-4xl text-[#1D2D35] mt-3 leading-tight">
+        <section className="bg-white border border-[#E5DDD0] rounded-[2rem] overflow-hidden shadow-sm mb-7 lg:h-[500px]">
+          <div className="flex flex-col lg:flex-row h-full items-stretch">
+            <div className="flex-1 p-7 sm:p-10 flex flex-col justify-center">
+              <h1 className="font-['Playfair_Display'] text-3xl sm:text-5xl text-[#1D2D35] leading-tight">
                 You are warm, heard, and{" "}
                 <span className="italic text-[#4A6B57]">never alone.</span>
               </h1>
 
-              <p className="text-base sm:text-lg text-[#3D484E] leading-relaxed mt-3">
+              <p className="text-base sm:text-lg text-[#3D484E] leading-relaxed mt-3 max-w-xl">
                 Everything here uses large, clear buttons. Ask for a warm
                 blanket, request a meal, or let our local helpers know you are
                 okay today.
               </p>
 
-              <div className="mt-5 flex flex-wrap gap-2.5 text-sm text-[#4A6B57] font-medium">
-                <span className="inline-flex items-center gap-1.5 bg-[#FAF7F0] border border-[#E5DDD0] px-3.5 py-1.5 rounded-full">
-                  <ShieldCheck size={16} />
-                  Your address stays private
-                </span>
-                <span className="inline-flex items-center gap-1.5 bg-[#FAF7F0] border border-[#E5DDD0] px-3.5 py-1.5 rounded-full">
-                  <PhoneCall size={16} />
-                  Gentle helper check-ins
-                </span>
-              </div>
+              <p className="mt-4 text-xs sm:text-sm text-[#4A6B57] font-medium">
+                Your address stays private · Gentle helper check-ins
+              </p>
             </div>
 
-            <div className="lg:col-span-5 grid grid-cols-2 gap-2 p-4 bg-[#F3ECE1]/60 h-full">
-              <div className="rounded-2xl overflow-hidden h-48 sm:h-52 border border-[#E5DDD0]">
+            <div className="lg:w-[600px] h-96 lg:h-[500px] shrink-0 grid grid-cols-2">
+              <div className="overflow-hidden h-full">
                 <img
                   src="/images/elder-porch-snow.jpg"
                   alt="Older woman in warm winter coat standing on a snowy porch"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover object-center"
                 />
               </div>
-              <div className="rounded-2xl overflow-hidden h-48 sm:h-52 border border-[#E5DDD0]">
+              <div className="overflow-hidden h-full">
                 <img
                   src="/images/elder-scarf-warm.jpg"
                   alt="Smiling elderly man wrapped in a warm knitted scarf"
-                  className="w-full h-full object-cover object-top"
+                  className="w-full h-full object-cover object-center"
                 />
               </div>
             </div>
@@ -508,75 +493,52 @@ export default function ElderSupportPage() {
 
         {/* TAB 2: Gentle Daily Check-In */}
         {activeTab === "checkin" && (
-          <div className="bg-white border border-[#E5DDD0] rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
-            <div className="max-w-2xl">
-              <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#4A6B57]">
-                Gentle Daily Check-In
-              </span>
-              <h2 className="font-['Playfair_Display'] text-2xl sm:text-3xl text-[#1D2D35] mt-1.5">
-                How are you feeling today?
-              </h2>
-              <p className="text-base text-[#3D484E] mt-1.5">
-                Just tap one button below so our caring neighbourhood team knows
-                how your winter day is going.
-              </p>
-            </div>
+          <div className="space-y-4">
+            <div className="bg-white border border-[#E5DDD0] rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+              <div className="max-w-2xl">
+                <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#4A6B57]">
+                  Gentle Daily Check-In
+                </span>
+                <h2 className="font-['Playfair_Display'] text-2xl sm:text-3xl text-[#1D2D35] mt-1.5">
+                  How are you feeling today?
+                </h2>
+              </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <button
-                type="button"
-                onClick={() => handleQuickCheckIn("doing-well")}
-                className={`rounded-3xl p-5 border-2 text-left transition space-y-2 ${
-                  checkInStatus === "doing-well"
-                    ? "bg-[#E6EFE8] border-[#4A6B57] shadow-sm"
-                    : "bg-[#FAF7F0] border-[#E5DDD0] hover:border-[#4A6B57]"
-                }`}
-              >
-                <CheckCircle2 size={24} className="text-[#4A6B57]" />
-                <p className="text-lg font-bold text-[#1D2D35]">
-                  I&apos;m Warm &amp; Doing Well
-                </p>
-                <p className="text-sm text-[#3D484E]">
-                  Let our helpers know you&apos;re cozy and fine today.
-                </p>
-              </button>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <button
+                  type="button"
+                  onClick={() => handleQuickCheckIn("doing-well")}
+                  className={`rounded-3xl p-5 border-2 text-left transition space-y-1.5 ${
+                    checkInStatus === "doing-well"
+                      ? "bg-[#E6EFE8] border-[#4A6B57] shadow-sm"
+                      : "bg-[#FAF7F0] border-[#E5DDD0] hover:border-[#4A6B57]"
+                  }`}
+                >
+                  <p className="text-lg font-bold text-[#1D2D35]">
+                    I&apos;m Warm &amp; Doing Well
+                  </p>
+                  <p className="text-sm text-[#3D484E]">
+                    Let our helpers know you&apos;re cozy and fine today.
+                  </p>
+                </button>
 
-              <button
-                type="button"
-                onClick={() => handleQuickCheckIn("want-call")}
-                className={`rounded-3xl p-5 border-2 text-left transition space-y-2 ${
-                  checkInStatus === "want-call"
-                    ? "bg-[#F4E7DC] border-[#B85D3B] shadow-sm"
-                    : "bg-[#FAF7F0] border-[#E5DDD0] hover:border-[#B85D3B]"
-                }`}
-              >
-                <PhoneCall size={24} className="text-[#B85D3B]" />
-                <p className="text-lg font-bold text-[#1D2D35]">
-                  I&apos;d Like a Helper Call
-                </p>
-                <p className="text-sm text-[#3D484E]">
-                  Pick a time to chat or share a winter recipe &amp; nuskha.
-                </p>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleQuickCheckIn("need-warmth")}
-                className={`rounded-3xl p-5 border-2 text-left transition space-y-2 ${
-                  checkInStatus === "need-warmth"
-                    ? "bg-[#E7ECEE] border-[#1D2D35] shadow-sm"
-                    : "bg-[#FAF7F0] border-[#E5DDD0] hover:border-[#1D2D35]"
-                }`}
-              >
-                <Heart size={24} className="text-[#1D2D35]" />
-                <p className="text-lg font-bold text-[#1D2D35]">
-                  I Need a Blanket or Meal
-                </p>
-                <p className="text-sm text-[#3D484E]">
-                  Jump straight to our simple warmth request form.
-                </p>
-              </button>
-            </div>
+                <button
+                  type="button"
+                  onClick={() => handleQuickCheckIn("want-call")}
+                  className={`rounded-3xl p-5 border-2 text-left transition space-y-1.5 ${
+                    checkInStatus === "want-call"
+                      ? "bg-[#F4E7DC] border-[#B85D3B] shadow-sm"
+                      : "bg-[#FAF7F0] border-[#E5DDD0] hover:border-[#B85D3B]"
+                  }`}
+                >
+                  <p className="text-lg font-bold text-[#1D2D35]">
+                    I&apos;d Like a Helper Call
+                  </p>
+                  <p className="text-sm text-[#3D484E]">
+                    Pick a time to chat or share a winter recipe &amp; nuskha.
+                  </p>
+                </button>
+              </div>
 
             {/* Inline Panel for Option 1: Warm & Doing Well */}
             {checkInStatus === "doing-well" && (
@@ -631,12 +593,9 @@ export default function ElderSupportPage() {
                   </div>
                 ) : (
                   <form onSubmit={handleRequestCall} className="space-y-4">
-                    <div className="flex items-center gap-2 text-[#1D2D35]">
-                      <Clock size={18} className="text-[#1E4463]" />
-                      <h3 className="font-bold text-base">
-                        When would you like a call?
-                      </h3>
-                    </div>
+                    <h3 className="font-bold text-base text-[#1D2D35]">
+                      When would you like a call?
+                    </h3>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                       <div>
@@ -738,11 +697,13 @@ export default function ElderSupportPage() {
               </div>
             )}
 
-            <div className="rounded-2xl bg-[#F4E7DC] border border-[#B85D3B]/30 p-4 text-sm text-[#4A2E20]">
-              <strong>Medical or Urgent Emergency?</strong> If you feel unwell
-              or need immediate medical help, please call your local emergency
-              number or a family member right away.
             </div>
+
+            <p className="text-sm text-[#C4DAE9] text-center px-2">
+              <strong className="text-[#EEF5FB]">Medical or Urgent Emergency?</strong>{" "}
+              If you feel unwell or need immediate medical help, please call your
+              local emergency number or a family member right away.
+            </p>
           </div>
         )}
       </main>

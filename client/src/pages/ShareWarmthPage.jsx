@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
 import {
   Gift,
-  Sparkles,
   CheckCircle2,
   HeartHandshake,
   ArrowRight,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
 import { api } from "../services/api";
@@ -22,15 +21,14 @@ const CATEGORIES = [
 
 export default function ShareWarmthPage() {
   const { user } = useAuth();
+  const location = useLocation();
 
   const [donations, setDonations] = useState([]);
-  const [matches, setMatches] = useState([]);
   const [openRequests, setOpenRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [error, setError] = useState("");
-  const [approvingMatch, setApprovingMatch] = useState(null);
 
   const [form, setForm] = useState({
     category: "Blankets & Bedding",
@@ -42,23 +40,18 @@ export default function ShareWarmthPage() {
     greetingMessage: "",
   });
 
-  // Load donations, matches and requests from AWS
+  // Load donations and open requests from AWS
   const loadData = async () => {
     try {
       setError("");
 
-      const [donRes, matRes, reqRes] = await Promise.all([
+      const [donRes, reqRes] = await Promise.all([
         api.getDonations(),
-        api.getMatches(),
         api.getRequests(),
       ]);
 
       setDonations(
         Array.isArray(donRes?.donations) ? donRes.donations : []
-      );
-
-      setMatches(
-        Array.isArray(matRes?.matches) ? matRes.matches : []
       );
 
       setOpenRequests(
@@ -77,9 +70,8 @@ export default function ShareWarmthPage() {
 
     const fetchData = async () => {
       try {
-        const [donRes, matRes, reqRes] = await Promise.all([
+        const [donRes, reqRes] = await Promise.all([
           api.getDonations(),
-          api.getMatches(),
           api.getRequests(),
         ]);
 
@@ -87,10 +79,6 @@ export default function ShareWarmthPage() {
 
         setDonations(
           Array.isArray(donRes?.donations) ? donRes.donations : []
-        );
-
-        setMatches(
-          Array.isArray(matRes?.matches) ? matRes.matches : []
         );
 
         setOpenRequests(
@@ -124,14 +112,51 @@ export default function ShareWarmthPage() {
         : prev.category,
       generalArea: req.generalArea || prev.generalArea,
       quantity: Math.max(1, Number(req.quantity) || 1),
+      description: req.description
+        ? `For need: ${req.description}`
+        : prev.description,
     }));
 
     setFeedback(
-      `Your gift form is ready for "${req.itemCategory}". Add a note and send your gift!`
+      `Prefilled from "${req.itemCategory}" in ${req.generalArea || "your area"}. Review or complete the details below and click Send Your Gift.`
     );
 
-    window.scrollTo({ top: 180, behavior: "smooth" });
+    const formEl = document.getElementById("share-warmth-form");
+    if (formEl) {
+      formEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      window.scrollTo({ top: 180, behavior: "smooth" });
+    }
   };
+
+  // Auto-prefill when arriving from a lookout alert's "Open" button
+  useEffect(() => {
+    const incoming = location.state?.prefillRequest;
+    if (!incoming) return;
+
+    setForm((prev) => ({
+      ...prev,
+      category: CATEGORIES.includes(incoming.itemCategory)
+        ? incoming.itemCategory
+        : prev.category,
+      generalArea: incoming.generalArea || prev.generalArea,
+      quantity: Math.max(1, Number(incoming.quantity) || 1),
+      description: incoming.description
+        ? `For need: ${incoming.description}`
+        : prev.description,
+    }));
+
+    setFeedback(
+      `Prefilled from "${incoming.itemCategory}" in ${incoming.generalArea || "your area"}. Review or complete the details below and click Send Your Gift.`
+    );
+
+    setTimeout(() => {
+      const formEl = document.getElementById("share-warmth-form");
+      if (formEl) {
+        formEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }, 150);
+  }, [location.state]);
 
   // Submit a new donation
   const handleSubmit = async (e) => {
@@ -172,41 +197,6 @@ export default function ShareWarmthPage() {
     }
   };
 
-  // Approve a suggested match
-  const handleApproveMatch = async (matchId) => {
-    if (!matchId) {
-      setError("Match ID is missing. Please refresh and try again.");
-      return;
-    }
-
-    try {
-      setApprovingMatch(matchId);
-      setError("");
-      setFeedback("");
-
-      await api.reviewMatch(matchId, "Approved");
-
-      setFeedback(
-        "Wonderful! This match has been approved for the next delivery step."
-      );
-
-      await loadData();
-    } catch (err) {
-      console.error("Match approval error:", err);
-      setError(err.message || "Could not approve this match.");
-    } finally {
-      setApprovingMatch(null);
-    }
-  };
-
-  // Get a readable match status
-  const getMatchStatus = (status) => {
-    if (status === "Approved") return "Ready for Delivery";
-    if (status === "Suggested") return "Suggested Match";
-    if (status === "Pending") return "Waiting for Approval";
-    return status || "Waiting for Approval";
-  };
-
   return (
     <div className="min-h-screen flex flex-col bg-transparent overflow-x-clip">
       <Navbar />
@@ -214,39 +204,34 @@ export default function ShareWarmthPage() {
       <main className="flex-1 max-w-7xl w-full mx-auto px-6 sm:px-8 lg:px-12 py-10 md:py-14">
 
         {/* Header */}
-        <section className="bg-white border border-[#E5DDD0] rounded-[2rem] overflow-hidden shadow-sm mb-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
-            <div className="lg:col-span-7 p-7 sm:p-10">
-              <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#B85D3B] bg-[#F4E7DC] px-4 py-1.5 rounded-full">
-                <Gift size={13} />
-                Give Warmth • Donor Hub
-              </span>
-
-              <h1 className="font-['Playfair_Display'] text-3xl sm:text-5xl text-[#1D2D35] mt-4 leading-tight">
+        <section className="bg-white border border-[#E5DDD0] rounded-[2rem] overflow-hidden shadow-sm mb-7 sm:h-[500px]">
+          <div className="flex flex-col sm:flex-row h-full items-stretch">
+            <div className="flex-1 p-7 sm:p-10 flex flex-col justify-center">
+              <h1 className="font-['Playfair_Display'] text-3xl sm:text-5xl text-[#1D2D35] leading-tight">
                 Share a{" "}
                 <span className="italic text-[#B85D3B]">
                   warm gift.
                 </span>
               </h1>
 
-              <p className="text-lg text-[#3D484E] leading-relaxed mt-3 max-w-2xl">
+              <p className="text-base sm:text-lg text-[#3D484E] leading-relaxed mt-3 max-w-xl">
                 Have an extra blanket, warm coat, or pet bedding?
                 Share it here and we&apos;ll match it directly with
                 an elder, family, or community lookout near you.
               </p>
             </div>
 
-            <div className="lg:col-span-5 h-60 lg:h-full min-h-[220px] relative">
+            <div className="sm:w-[380px] h-96 sm:h-[500px] shrink-0 relative">
               <img
                 src="/images/winter-sweaters.jpg"
                 alt="Folded warm knitted winter sweaters"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover object-center"
               />
 
-              <div className="absolute inset-0 bg-gradient-to-t from-[#1D2D35]/55 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#1D2D35]/60 via-transparent to-transparent" />
 
-              <p className="absolute bottom-4 left-5 right-5 text-sm font-semibold text-white">
-                Every wrapped gift includes a warm note from a caring neighbour.
+              <p className="absolute bottom-4 left-4 right-4 text-xs sm:text-sm font-semibold text-white leading-snug">
+                Every wrapped gift includes a warm note.
               </p>
             </div>
           </div>
@@ -266,74 +251,13 @@ export default function ShareWarmthPage() {
           </div>
         )}
 
-        {/* Community Needs */}
-        {openRequests.length > 0 && (
-          <section className="mb-10 bg-white border border-[#E5DDD0] rounded-3xl p-6 sm:p-7 shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#B85D3B]">
-                  Live Community Needs
-                </span>
-
-                <h2 className="font-['Playfair_Display'] text-2xl text-[#1D2D35] mt-1">
-                  Neighbours Waiting for Warmth Right Now
-                </h2>
-              </div>
-
-              <Link
-                to="/report"
-                className="text-sm font-semibold text-[#B85D3B] inline-flex items-center gap-1 hover:underline"
-              >
-                View all community lookouts
-                <ArrowRight size={15} />
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {openRequests.slice(0, 3).map((req) => (
-                <div
-                  key={req.id || req.requestId}
-                  className="rounded-2xl border border-[#E5DDD0] bg-[#FAF7F0] p-5 flex flex-col justify-between gap-4"
-                >
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#F4E7DC] text-[#B85D3B]">
-                        {req.urgency || "Community Need"}
-                      </span>
-
-                      <span className="text-xs font-semibold text-[#5C6468]">
-                        {req.generalArea || req.location || "Neighbourhood"}
-                      </span>
-                    </div>
-
-                    <h3 className="font-semibold text-base text-[#1D2D35] mt-2">
-                      {req.itemCategory || req.category} (Need {req.quantity})
-                    </h3>
-
-                    <p className="text-sm text-[#3D484E] mt-1 line-clamp-2">
-                      {req.description}
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => prefillForRequest(req)}
-                    className="w-full text-sm font-semibold bg-[#1D2D35] text-white py-2.5 rounded-full hover:bg-[#B85D3B] transition"
-                  >
-                    Donate for This Need
-                  </button>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
 
           {/* Donation Form */}
           <form
+            id="share-warmth-form"
             onSubmit={handleSubmit}
-            className="lg:col-span-5 bg-white border border-[#E5DDD0] rounded-3xl p-7 sm:p-8 shadow-sm space-y-5"
+            className="lg:col-span-5 bg-white border border-[#E5DDD0] rounded-3xl p-7 sm:p-8 shadow-sm space-y-5 scroll-mt-28"
           >
             <div className="flex items-center gap-2.5 text-[#1D2D35]">
               <Gift size={22} className="text-[#B85D3B]" />
@@ -480,108 +404,8 @@ export default function ShareWarmthPage() {
             </button>
           </form>
 
-          {/* Matches and Donations */}
-          <div className="lg:col-span-7 space-y-8">
-
-            {/* Suggested Matches */}
-            <div className="bg-white border border-[#E5DDD0] rounded-3xl p-7 shadow-sm">
-              <div className="flex items-center justify-between mb-5">
-                <div className="flex items-center gap-2.5">
-                  <Sparkles size={20} className="text-[#B85D3B]" />
-
-                  <h2 className="font-['Playfair_Display'] text-2xl text-[#1D2D35]">
-                    People Who Match Your Gift
-                  </h2>
-                </div>
-              </div>
-
-              {loading ? (
-                <p className="text-base text-[#3D484E]">
-                  Checking nearby needs...
-                </p>
-              ) : matches.length === 0 ? (
-                <p className="text-base text-[#3D484E]">
-                  No matches yet. We will match your gift as soon as someone nearby asks.
-                </p>
-              ) : (
-                <div className="divide-y divide-[#88A9C4]/45">
-                  {matches.slice(0, 5).map((m, index) => {
-                    const matchId = m.matchId || m.id;
-                    const giftCategory =
-                      m.donationCategory || m.donation?.category || "Gift";
-                    const giftQuantity =
-                      m.donationQuantity ?? m.donation?.quantity ?? 0;
-                    const requestCategory =
-                      m.requestCategory ||
-                      m.request?.itemCategory ||
-                      "Community Need";
-                    const supportCategory =
-                      m.supportCategory || m.request?.supportCategory || "";
-                    const requestQuantity =
-                      m.requestQuantity ?? m.request?.quantity ?? 0;
-                    const suggestedQuantity =
-                      m.suggestedQuantity ??
-                      Math.min(Number(giftQuantity), Number(requestQuantity));
-                    const location =
-                      m.location ||
-                      m.request?.generalArea ||
-                      m.donation?.generalArea ||
-                      "Neighbourhood";
-                    const status = m.reviewStatus || m.status || "Pending";
-                    const score = m.score ?? m.matchScore;
-
-                    const title =
-                      requestCategory && requestCategory !== giftCategory
-                        ? `${giftCategory} → ${requestCategory}`
-                        : giftCategory;
-
-                    const meta = [
-                      supportCategory,
-                      location,
-                      suggestedQuantity > 0 ? `Qty ${suggestedQuantity}` : null,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ");
-
-                    return (
-                      <div
-                        key={matchId || index}
-                        className="py-4 first:pt-1 last:pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                      >
-                        <div className="min-w-0">
-                          <h3 className="font-semibold text-base text-[#1D2D35] truncate">
-                            {title}
-                          </h3>
-                          <p className="text-sm text-[#4A6275] mt-0.5">{meta}</p>
-                        </div>
-
-                        <div className="flex items-center gap-3 shrink-0">
-                          <span className="text-xs font-medium text-[#2A5476] whitespace-nowrap">
-                            {score != null ? `${score}% match · ` : ""}
-                            {getMatchStatus(status)}
-                          </span>
-
-                          {status !== "Approved" && (
-                            <button
-                              type="button"
-                              disabled={!matchId || approvingMatch === matchId}
-                              onClick={() => handleApproveMatch(matchId)}
-                              className="text-xs font-semibold bg-[#1D2D35] text-white px-4 py-2 rounded-full hover:bg-[#B85D3B] transition disabled:opacity-50 whitespace-nowrap"
-                            >
-                              {approvingMatch === matchId
-                                ? "Approving..."
-                                : "Confirm & Send"}
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            {/* Recently Shared Gifts */}
+          {/* Right Column: Gifts Shared Recently + Live Community Needs */}
+          <div className="lg:col-span-7 space-y-6">
             <div className="bg-white border border-[#E5DDD0] rounded-3xl p-7 shadow-sm">
               <div className="flex items-center gap-2.5 mb-5">
                 <HeartHandshake size={20} className="text-[#4A6B57]" />
@@ -591,41 +415,45 @@ export default function ShareWarmthPage() {
                 </h2>
               </div>
 
-              {donations.length === 0 ? (
+              {loading ? (
+                <p className="text-base text-[#3D484E]">
+                  Loading recent gifts...
+                </p>
+              ) : donations.length === 0 ? (
                 <p className="text-base text-[#3D484E]">
                   No gifts shared yet. Be the first to spread some warmth!
                 </p>
               ) : (
-                <div className="space-y-3">
+                <div className="divide-y divide-[#4F6E88]/35">
                   {donations.map((d, index) => (
                     <div
                       key={d.id || d.donationId || index}
-                      className="rounded-2xl border border-[#E5DDD0] bg-[#FAF7F0] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      className="py-4 first:pt-1 last:pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                     >
-                      <div>
+                      <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="font-semibold text-base text-[#1D2D35]">
                             {d.category || d.itemCategory || "Community Gift"}
                           </span>
 
                           {d.giftWrap && (
-                            <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#F4E7DC] text-[#B85D3B] font-semibold">
-                              Gift Wrapped
+                            <span className="text-xs font-medium text-[#2A5476]">
+                              · Gift Wrapped
                             </span>
                           )}
                         </div>
 
-                        <p className="text-sm text-[#3D484E] mt-1">
+                        <p className="text-sm text-[#3D484E] mt-0.5">
                           {d.description || "A gift shared with kindness."}
                         </p>
 
-                        <p className="text-sm text-[#5C6468] mt-1">
+                        <p className="text-xs text-[#4A6275] mt-1">
                           Quantity: {d.quantity ?? 0} •{" "}
                           {d.generalArea || d.location || "Neighbourhood"}
                         </p>
                       </div>
 
-                      <span className="self-start sm:self-center text-sm font-semibold px-3.5 py-1.5 rounded-full bg-[#E6EFE8] text-[#4A6B57] shrink-0">
+                      <span className="self-start sm:self-center text-xs font-semibold text-[#1B3B54] shrink-0">
                         {d.status || "Available"}
                       </span>
                     </div>
@@ -633,6 +461,65 @@ export default function ShareWarmthPage() {
                 </div>
               )}
             </div>
+
+            {/* Live Community Needs */}
+            {openRequests.length > 0 && (
+              <section className="bg-white border border-[#E5DDD0] rounded-3xl p-6 sm:p-7 shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                  <div>
+                    <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#B85D3B]">
+                      Live Community Needs
+                    </span>
+
+                    <h2 className="font-['Playfair_Display'] text-2xl text-[#1D2D35] mt-1">
+                      Neighbours Waiting for Warmth Right Now
+                    </h2>
+                  </div>
+
+                  <Link
+                    to="/report"
+                    className="text-sm font-semibold text-[#B85D3B] inline-flex items-center gap-1 hover:underline"
+                  >
+                    View all lookouts
+                    <ArrowRight size={15} />
+                  </Link>
+                </div>
+
+                <div className="divide-y divide-[#4F6E88]/35">
+                  {openRequests.slice(0, 3).map((req) => (
+                    <div
+                      key={req.id || req.requestId}
+                      className="py-3.5 first:pt-1 last:pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                          <h3 className="font-semibold text-base text-[#1D2D35]">
+                            {req.itemCategory || req.category} (Need {req.quantity})
+                          </h3>
+
+                          <span className="text-xs font-medium text-[#2A5476]">
+                            · {req.urgency || "Community Need"} ·{" "}
+                            {req.generalArea || req.location || "Neighbourhood"}
+                          </span>
+                        </div>
+
+                        <p className="text-sm text-[#3D484E] mt-0.5 line-clamp-1">
+                          {req.description}
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => prefillForRequest(req)}
+                        className="self-start sm:self-center text-xs font-semibold bg-[#1B3B54] text-white px-4 py-2 rounded-full hover:bg-[#132A3C] transition shrink-0 cursor-pointer"
+                      >
+                        Donate
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
           </div>
         </div>
       </main>

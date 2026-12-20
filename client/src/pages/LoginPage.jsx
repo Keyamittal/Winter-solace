@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import {
   User,
   ShieldCheck,
@@ -430,7 +430,6 @@ export default function LoginPage() {
   const suggestedPeople = allUsers.filter(
     (other) =>
       other.id !== user.id &&
-      Boolean(other.isElder) !== Boolean(user.isElder) &&
       !connections.some(
         (c) =>
           (c.fromId === user.id && c.toId === other.id) ||
@@ -473,15 +472,9 @@ export default function LoginPage() {
               </div>
 
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="font-['Playfair_Display'] text-2xl sm:text-3xl text-[#1D2D35]">
-                    {user.displayName}
-                  </h1>
-                  <span className="text-xs font-bold px-2.5 py-0.5 bg-[#F4E7DC] text-[#13314A]">
-                    {user.age ? `Age ${user.age} · ` : ""}
-                    {user.isElder ? "Elder View" : activeRole.roleLabel}
-                  </span>
-                </div>
+                <h1 className="font-['Playfair_Display'] text-2xl sm:text-3xl text-[#1D2D35]">
+                  {user.displayName}
+                </h1>
 
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-sm text-[#5C6468]">
                   <span className="inline-flex items-center gap-1">
@@ -502,14 +495,6 @@ export default function LoginPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <Link
-                to={activeRole.homePath}
-                className="inline-flex items-center gap-1.5 text-white px-4 py-2 text-xs font-semibold hover:opacity-90 transition"
-                style={{ backgroundColor: activeRole.accent }}
-              >
-                Open {activeRole.shortLabel}
-                <ArrowRight size={14} />
-              </Link>
               <button
                 type="button"
                 onClick={handleSignOut}
@@ -631,7 +616,7 @@ export default function LoginPage() {
                               onClick={() => respondToConnection(c.id, "decline")}
                               className="border border-[#4F6E88] bg-[#FAF7F0] text-[#1D2D35] px-3 py-1.5 text-xs font-semibold"
                             >
-                              Decline
+                              Remove
                             </button>
                           </div>
                         </div>

@@ -83,32 +83,28 @@ export default function VolunteerPage() {
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-6 sm:px-8 lg:px-12 py-10 md:py-14">
         {/* Header with Volunteer Photo */}
-        <section className="bg-white border border-[#E5DDD0] rounded-[2rem] overflow-hidden shadow-sm mb-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
-            <div className="lg:col-span-7 p-7 sm:p-10">
-              <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#3B5947] bg-[#E6EFE8] px-4 py-1.5 rounded-full">
-                <Truck size={13} />
-                Volunteer &amp; Helper Hub
-              </span>
-              <h1 className="font-['Playfair_Display'] text-3xl sm:text-5xl text-[#1D2D35] mt-4 leading-tight">
+        <section className="bg-white border border-[#E5DDD0] rounded-[2rem] overflow-hidden shadow-sm mb-7 sm:h-[500px]">
+          <div className="flex flex-col sm:flex-row h-full items-stretch">
+            <div className="flex-1 p-7 sm:p-10 flex flex-col justify-center">
+              <h1 className="font-['Playfair_Display'] text-3xl sm:text-5xl text-[#1D2D35] leading-tight">
                 Lend a{" "}
                 <span className="italic text-[#B85D3B]">helping hand.</span>
               </h1>
-              <p className="text-lg text-[#3D484E] leading-relaxed mt-3 max-w-2xl">
+              <p className="text-base sm:text-lg text-[#3D484E] leading-relaxed mt-3 max-w-xl">
                 Pick up a nearby delivery, check on elder &amp; lookout alerts,
                 and confirm when warmth arrives safely. Every confirmed delivery
                 lights a new ornament on our Christmas Tree of Kindness.
               </p>
             </div>
 
-            <div className="lg:col-span-5 h-60 lg:h-full min-h-[220px] relative">
+            <div className="sm:w-[640px] h-80 sm:h-[500px] shrink-0 relative">
               <img
                 src="/images/volunteer-care.jpg"
                 alt="Volunteers organizing care packages for community delivery"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover object-center"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#1D2D35]/60 via-transparent to-transparent" />
-              <p className="absolute bottom-4 left-5 right-5 text-sm font-semibold text-white">
+              <p className="absolute bottom-4 left-4 right-4 text-xs sm:text-sm font-semibold text-white leading-snug">
                 Real neighbours delivering warmth across every ward.
               </p>
             </div>

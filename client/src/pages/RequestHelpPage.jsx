@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { ShieldAlert, CheckCircle2, Heart, PawPrint, ArrowRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import { CheckCircle2 } from "lucide-react";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
 import { api } from "../services/api";
@@ -11,7 +10,6 @@ const ITEM_CATEGORIES = [
   "Warm Clothing",
   "Winter Accessories",
   "Hot Meals & Food",
-  "Animal Care Supplies",
 ];
 
 export default function RequestHelpPage() {
@@ -71,7 +69,7 @@ export default function RequestHelpPage() {
       await api.createRequest({
         ...form,
         requestKind: "self",
-        requesterId: user?.id || "usr_req_1",
+        requesterId: user.id,
       });
       setFeedback(
         "Your request has been safely shared. Your address and phone number stay completely private."
@@ -85,69 +83,42 @@ export default function RequestHelpPage() {
     }
   };
 
+  const myRequests = user?.id
+    ? requests.filter((r) => r.requesterId === user.id)
+    : [];
+
   return (
     <div className="min-h-screen flex flex-col bg-transparent overflow-x-clip">
       <Navbar />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-6 sm:px-8 lg:px-12 py-10 md:py-14">
         {/* Header with Winter Photo */}
-        <section className="bg-white border border-[#E5DDD0] rounded-[2rem] overflow-hidden shadow-sm mb-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
-            <div className="lg:col-span-7 p-7 sm:p-10">
-              <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#1D2D35] bg-[#E7ECEE] px-4 py-1.5 rounded-full">
-                <Heart size={13} />
-                Asking for Help • Safe &amp; Private
-              </span>
-              <h1 className="font-['Playfair_Display'] text-3xl sm:text-5xl text-[#1D2D35] mt-4 leading-tight">
+        <section className="bg-white border border-[#E5DDD0] rounded-[2rem] overflow-hidden shadow-sm mb-7 sm:h-[500px]">
+          <div className="flex flex-col sm:flex-row h-full items-stretch">
+            <div className="flex-1 p-7 sm:p-10 flex flex-col justify-center">
+              <h1 className="font-['Playfair_Display'] text-3xl sm:text-5xl text-[#1D2D35] leading-tight">
                 We are here{" "}
                 <span className="italic text-[#B85D3B]">for you.</span>
               </h1>
-              <p className="text-lg text-[#3D484E] leading-relaxed mt-3 max-w-2xl">
-                If you, your family, or a street animal near you needs warmth
-                this winter, tell us gently here. Your private details are never
-                shown publicly.
+              <p className="text-base sm:text-lg text-[#3D484E] leading-relaxed mt-3 max-w-xl">
+                If you or your family need warmth this winter, tell us gently
+                here. Your private details are never shown publicly.
               </p>
-
-              <div className="mt-5 flex flex-wrap gap-3 text-sm">
-                <Link
-                  to="/elder"
-                  className="inline-flex items-center gap-1.5 font-semibold text-[#4A6B57] bg-[#E6EFE8] px-4 py-2 rounded-full hover:opacity-90 transition"
-                >
-                  Elderly or living alone? Open Simple View
-                  <ArrowRight size={15} />
-                </Link>
-                <Link
-                  to="/report"
-                  className="inline-flex items-center gap-1.5 font-semibold text-[#9A6E28] bg-[#F7EEDB] px-4 py-2 rounded-full hover:opacity-90 transition"
-                >
-                  Saw someone else in need? Report here
-                  <ArrowRight size={15} />
-                </Link>
-              </div>
             </div>
 
-            <div className="lg:col-span-5 h-64 lg:h-full min-h-[240px] relative">
+            <div className="sm:w-[640px] h-80 sm:h-[500px] shrink-0 relative">
               <img
                 src="/images/winter-scarf-snow.jpg"
                 alt="Person wrapping a warm wool scarf around themselves in winter snow"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover object-center"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#1D2D35]/60 via-transparent to-transparent" />
-              <p className="absolute bottom-4 left-5 right-5 text-sm font-semibold text-white">
-                Only your general area and item needed are shared with helpers.
+              <p className="absolute bottom-4 left-4 right-4 text-xs sm:text-sm font-semibold text-white leading-snug">
+                Only your general area and item needed are shared.
               </p>
             </div>
           </div>
         </section>
-
-        <div className="mb-8 rounded-2xl bg-[#F4E7DC] border border-[#B85D3B]/30 p-5 flex items-start gap-3">
-          <ShieldAlert size={22} className="text-[#B85D3B] shrink-0 mt-0.5" />
-          <p className="text-sm sm:text-base text-[#4A2E20] leading-6">
-            <strong>Please note:</strong> SOLACE is for community kindness—not
-            emergency medical or vet care. If someone or an animal is in
-            immediate danger, please call local emergency services right away.
-          </p>
-        </div>
 
         {feedback && (
           <div className="mb-6 rounded-2xl bg-[#E6EFE8] border border-[#4A6B57]/30 px-5 py-4 text-base text-[#1D2D35] flex items-center gap-3">
@@ -169,33 +140,6 @@ export default function RequestHelpPage() {
             <h2 className="font-['Playfair_Display'] text-2xl text-[#1D2D35]">
               Tell us what you need
             </h2>
-
-            <div className="grid grid-cols-2 gap-3">
-              {["Person / Household", "Animal Care"].map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() =>
-                    setForm({
-                      ...form,
-                      supportCategory: cat,
-                      itemCategory:
-                        cat === "Animal Care"
-                          ? "Animal Care Supplies"
-                          : "Blankets & Bedding",
-                    })
-                  }
-                  className={`py-3.5 px-3 rounded-2xl border text-sm font-semibold flex items-center justify-center gap-2 transition ${
-                    form.supportCategory === cat
-                      ? "bg-[#1D2D35] text-white border-[#1D2D35]"
-                      : "bg-[#FAF7F0] text-[#1D2D35] border-[#D8CFC2]"
-                  }`}
-                >
-                  {cat === "Animal Care" ? <PawPrint size={16} /> : <Heart size={16} />}
-                  {cat}
-                </button>
-              ))}
-            </div>
 
             <div>
               <label className="block text-sm font-semibold text-[#1D2D35] mb-2">
@@ -339,56 +283,66 @@ export default function RequestHelpPage() {
             </button>
           </form>
 
-          {/* Privacy-Protected Requests & Status */}
+          {/* Privacy-Protected Requests & Status (Current User Only) */}
           <div className="lg:col-span-7 bg-white border border-[#E5DDD0] rounded-3xl p-7 shadow-sm">
             <div className="flex items-center justify-between gap-4 mb-5">
               <h2 className="font-['Playfair_Display'] text-2xl text-[#1D2D35]">
-                Requests &amp; Live Status
+                Your Requests &amp; Live Status
               </h2>
               <span className="text-sm text-[#5C6468]">
-                {requests.length} total
+                {myRequests.length} total
               </span>
             </div>
 
-            <div className="space-y-4">
-              {requests.map((r) => (
-                <div
-                  key={r.id}
-                  className="rounded-2xl border border-[#E5DDD0] bg-[#FAF7F0] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                >
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#E6EFE8] text-[#4A6B57]">
-                        {r.personSituation || r.supportCategory}
-                      </span>
-                      <span className="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#F4E7DC] text-[#B85D3B]">
-                        {r.urgency}
-                      </span>
-                      {r.beSomeonesSanta && (
-                        <span className="text-xs font-semibold text-[#9A6E28]">
-                          ★ Be Someone&apos;s Santa
+            {myRequests.length === 0 ? (
+              <p className="text-base text-[#3D484E]">
+                You haven&apos;t submitted any requests yet. Use the form on the
+                left whenever you need support.
+              </p>
+            ) : (
+              <div className="divide-y divide-[#4F6E88]/35">
+                {myRequests.map((r) => (
+                  <div
+                    key={r.id}
+                    className="py-4 first:pt-1 last:pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#F4E7DC] text-[#B85D3B]">
+                          {r.urgency}
                         </span>
-                      )}
+                        {r.beSomeonesSanta && (
+                          <span className="text-xs font-semibold text-[#9A6E28]">
+                            ★ Be Someone&apos;s Santa
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="font-semibold text-base text-[#1D2D35] mt-1.5">
+                        {r.itemCategory} (Need {r.quantity})
+                      </h3>
+                      <p className="text-sm text-[#3D484E] mt-0.5">
+                        {r.description}
+                      </p>
+                      <p className="text-xs text-[#4A6275] mt-1">
+                        Area: {r.generalArea} • Personal details kept private
+                      </p>
                     </div>
-                    <h3 className="font-semibold text-lg text-[#1D2D35] mt-2">
-                      {r.itemCategory} (Need {r.quantity})
-                    </h3>
-                    <p className="text-base text-[#3D484E] mt-1">
-                      {r.description}
-                    </p>
-                    <p className="text-sm text-[#5C6468] mt-1.5">
-                      Area: {r.generalArea} • Personal details kept private
-                    </p>
-                  </div>
 
-                  <span className="self-start sm:self-center text-sm font-semibold px-4 py-1.5 rounded-full bg-white border border-[#E5DDD0] text-[#1D2D35] shrink-0">
-                    {r.status}
-                  </span>
-                </div>
-              ))}
-            </div>
+                    <span className="self-start sm:self-center text-xs font-semibold text-[#1B3B54] shrink-0">
+                      {r.status}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
+
+        <p className="text-sm text-[#C4DAE9] text-center mt-8 px-2">
+          <strong className="text-[#EEF5FB]">Please note:</strong> SOLACE is for
+          community kindness—not emergency medical care. If someone is in
+          immediate danger, please call local emergency services right away.
+        </p>
       </main>
 
       <Footer />

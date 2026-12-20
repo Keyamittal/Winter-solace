@@ -1,17 +1,14 @@
 import { useEffect, useState } from "react";
 import {
-  Eye,
-  ShieldAlert,
   CheckCircle2,
   MapPin,
-  HeartHandshake,
   ArrowRight,
   PawPrint,
   UserRound,
   Home,
   Snowflake,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
 import { api } from "../services/api";
@@ -58,6 +55,7 @@ const SIGHTING_TYPES = [
 
 export default function ReportNeedPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [requests, setRequests] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState("");
@@ -151,49 +149,33 @@ export default function ReportNeedPage() {
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-6 sm:px-8 lg:px-12 py-10 md:py-14">
         {/* Header Banner with Winter Photo */}
-        <section className="bg-white border border-[#E5DDD0] rounded-[2rem] overflow-hidden shadow-sm mb-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
-            <div className="lg:col-span-7 p-7 sm:p-10">
-              <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#9A6E28] bg-[#F7EEDB] px-4 py-1.5 rounded-full">
-                <Eye size={14} />
-                Neighbour Lookout Mode
-              </span>
-              <h1 className="font-['Playfair_Display'] text-3xl sm:text-5xl text-[#1D2D35] mt-4 leading-tight">
+        <section className="bg-white border border-[#E5DDD0] rounded-[2rem] overflow-hidden shadow-sm mb-7 sm:h-[500px]">
+          <div className="flex flex-col sm:flex-row h-full items-stretch">
+            <div className="flex-1 p-7 sm:p-10 flex flex-col justify-center">
+              <h1 className="font-['Playfair_Display'] text-3xl sm:text-5xl text-[#1D2D35] leading-tight">
                 Saw someone who{" "}
                 <span className="italic text-[#9A6E28]">needs warmth?</span>
               </h1>
-              <p className="text-lg text-[#3D484E] leading-relaxed mt-3 max-w-2xl">
+              <p className="text-base sm:text-lg text-[#3D484E] leading-relaxed mt-3 max-w-xl">
                 If you noticed an elderly neighbour living alone, someone out in
                 the winter cold, a struggling family, or street animals, tell us
                 gently here. Local donors and volunteers will step in.
               </p>
             </div>
 
-            <div className="lg:col-span-5 h-64 lg:h-full min-h-[240px] relative">
+            <div className="sm:w-[380px] h-96 sm:h-[500px] shrink-0 relative">
               <img
                 src="/images/winter-window-tea.jpg"
                 alt="Warm cup on a knit blanket beside a snow-covered window"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover object-bottom"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#1D2D35]/65 via-transparent to-transparent" />
-              <p className="absolute bottom-4 left-5 right-5 text-sm font-semibold text-white">
-                One quick lookout alert can bring blankets, food, and care to a
-                neighbour tonight.
+              <div className="absolute inset-0 bg-gradient-to-t from-[#1D2D35]/60 via-transparent to-transparent" />
+              <p className="absolute bottom-4 left-4 right-4 text-xs sm:text-sm font-semibold text-white leading-snug">
+                One quick alert can bring warmth tonight.
               </p>
             </div>
           </div>
         </section>
-
-        {/* Emergency Disclaimer */}
-        <div className="mb-8 rounded-2xl bg-[#F4E7DC] border border-[#B85D3B]/35 p-5 flex items-start gap-3">
-          <ShieldAlert size={22} className="text-[#B85D3B] shrink-0 mt-0.5" />
-          <p className="text-sm sm:text-base text-[#4A2E20] leading-6">
-            <strong>Immediate danger or freezing emergency?</strong> Please
-            contact local emergency services or a nearby shelter right away
-            first. Use SOLACE for non-emergency community warmth, blankets,
-            food, and neighbour check-ins.
-          </p>
-        </div>
 
         {feedback && (
           <div className="mb-6 rounded-2xl bg-[#E6EFE8] border border-[#4A6B57]/30 px-5 py-4 text-base text-[#1D2D35] flex items-center gap-3">
@@ -211,7 +193,7 @@ export default function ReportNeedPage() {
           {/* Lookout Form */}
           <form
             onSubmit={handleSubmit}
-            className="lg:col-span-6 bg-white border border-[#E5DDD0] rounded-3xl p-7 sm:p-8 shadow-sm space-y-6"
+            className="lg:col-span-5 bg-white border border-[#E5DDD0] rounded-3xl p-7 sm:p-8 shadow-sm space-y-5"
           >
             <div>
               <h2 className="font-['Playfair_Display'] text-2xl text-[#1D2D35]">
@@ -231,16 +213,16 @@ export default function ReportNeedPage() {
                     key={typeObj.id}
                     type="button"
                     onClick={() => handleSelectType(typeObj)}
-                    className={`rounded-2xl p-4 border-2 text-left transition flex items-center gap-3 ${
+                    className={`rounded-2xl p-3.5 border-2 text-left transition flex items-center gap-2.5 ${
                       active
                         ? "bg-[#F7EEDB] border-[#9A6E28] text-[#1D2D35]"
                         : "bg-[#FAF7F0] border-[#E5DDD0] hover:border-[#9A6E28]/60"
                     }`}
                   >
-                    <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-[#9A6E28] shrink-0">
-                      <Icon size={19} />
+                    <div className="w-9 h-9 rounded-xl bg-white flex items-center justify-center text-[#9A6E28] shrink-0">
+                      <Icon size={17} />
                     </div>
-                    <span className="font-semibold text-sm sm:text-base">
+                    <span className="font-semibold text-xs sm:text-sm leading-snug">
                       {typeObj.label}
                     </span>
                   </button>
@@ -334,50 +316,57 @@ export default function ReportNeedPage() {
           </form>
 
           {/* Live Community Sightings & Needs */}
-          <div className="lg:col-span-6 space-y-6">
+          <div className="lg:col-span-7 space-y-6">
             <div className="bg-white border border-[#E5DDD0] rounded-3xl p-7 shadow-sm">
               <div className="flex items-center justify-between gap-4 mb-5">
-                <div className="flex items-center gap-2.5">
-                  <HeartHandshake size={22} className="text-[#B85D3B]" />
-                  <h2 className="font-['Playfair_Display'] text-2xl text-[#1D2D35]">
-                    Active Lookout Alerts &amp; Open Needs
-                  </h2>
-                </div>
-                <span className="text-sm font-semibold text-[#5C6468]">
+                <h2 className="font-['Playfair_Display'] text-2xl text-[#1D2D35]">
+                  Active Lookout Alerts &amp; Open Needs
+                </h2>
+                <span className="text-sm font-semibold text-[#5C6468] shrink-0">
                   {lookoutReports.length} active
                 </span>
               </div>
 
-              <div className="space-y-4">
+              <div className="divide-y divide-[#4F6E88]/35">
                 {lookoutReports.map((r) => (
                   <div
                     key={r.id}
-                    className="rounded-2xl border border-[#E5DDD0] bg-[#FAF7F0] p-5 space-y-2"
+                    className="py-4 first:pt-1 last:pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#F7EEDB] text-[#9A6E28]">
-                        {r.personSituation || r.supportCategory}
-                      </span>
-                      <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#F4E7DC] text-[#B85D3B]">
-                        {r.urgency}
-                      </span>
-                      <span className="ml-auto text-xs font-bold px-3 py-1 rounded-full bg-white border border-[#E5DDD0] text-[#4A6B57]">
-                        {r.status}
-                      </span>
+                    <div className="min-w-0">
+                      <h3 className="font-semibold text-base text-[#1D2D35]">
+                        {r.itemCategory} (Need {r.quantity})
+                      </h3>
+                      <p className="text-sm text-[#3D484E] mt-0.5">
+                        {r.description}
+                      </p>
+                      <p className="text-xs text-[#4A6275] mt-1">
+                        Area: {r.generalArea} • Private details protected
+                      </p>
                     </div>
 
-                    <h3 className="font-semibold text-lg text-[#1D2D35]">
-                      {r.itemCategory} (Need {r.quantity})
-                    </h3>
-                    <p className="text-base text-[#3D484E]">{r.description}</p>
-                    <p className="text-sm text-[#5C6468]">
-                      Area: {r.generalArea} • Private details protected
-                    </p>
+                    {r.status === "Open" ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          navigate("/share", { state: { prefillRequest: r } })
+                        }
+                        title="Fulfill this need on Share Warmth"
+                        className="self-start sm:self-center inline-flex items-center gap-1 text-xs font-semibold px-4 py-2 rounded-full bg-[#1B3B54] text-[#EEF5FB] hover:bg-[#132A3C] transition cursor-pointer shrink-0"
+                      >
+                        Open
+                        <ArrowRight size={12} />
+                      </button>
+                    ) : (
+                      <span className="self-start sm:self-center text-xs font-semibold text-[#1B3B54] shrink-0">
+                        {r.status}
+                      </span>
+                    )}
                   </div>
                 ))}
               </div>
 
-              <div className="mt-6 pt-5 border-t border-[#E5DDD0] flex flex-wrap items-center justify-between gap-4">
+              <div className="mt-6 pt-5 border-t border-[#4F6E88]/35 flex flex-wrap items-center justify-between gap-4">
                 <p className="text-sm text-[#3D484E]">
                   Want to fulfill one of these needs yourself right now?
                 </p>
@@ -392,6 +381,14 @@ export default function ReportNeedPage() {
             </div>
           </div>
         </div>
+        <p className="text-sm text-[#C4DAE9] text-center mt-8 px-2">
+          <strong className="text-[#EEF5FB]">
+            Immediate danger or freezing emergency?
+          </strong>{" "}
+          Please contact local emergency services or a nearby shelter right away
+          first. Use SOLACE for non-emergency community warmth, blankets, food,
+          and neighbour check-ins.
+        </p>
       </main>
 
       <Footer />

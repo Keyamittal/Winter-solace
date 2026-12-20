@@ -4,14 +4,11 @@ import {
   MessageCircle,
   UserPlus,
   CheckCircle2,
-  Clock,
   Send,
   ArrowRight,
   X,
 } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
-
-const TIME_SLOTS = ["Morning 9–12", "Afternoon 12–4", "Evening 4–7"];
 
 export default function WarmConnections() {
   const {
@@ -23,16 +20,13 @@ export default function WarmConnections() {
     sendMessage,
   } = useAuth();
 
-  const [selectedSlot, setSelectedSlot] = useState("Evening 4–7");
   const [activeChatId, setActiveChatId] = useState(null);
   const [chatText, setChatText] = useState("");
   const [notice, setNotice] = useState("");
 
-  // Show only real profiles from the opposite generation
+  // Show all other real profiles created on this device
   const matches = user
-    ? allUsers.filter(
-        (other) => other.id !== user.id && Boolean(other.isElder) !== Boolean(user.isElder)
-      )
+    ? allUsers.filter((other) => other.id !== user.id)
     : [];
 
   const getConnectionWith = (otherId) =>
@@ -50,8 +44,8 @@ export default function WarmConnections() {
     : null;
 
   const handleConnect = (other) => {
-    sendConnectionRequest(other.id, selectedSlot);
-    setNotice(`Connection request sent to ${other.displayName} (${selectedSlot}).`);
+    sendConnectionRequest(other.id);
+    setNotice(`Connection request sent to ${other.displayName}.`);
     setTimeout(() => setNotice(""), 3500);
   };
 
@@ -91,7 +85,7 @@ export default function WarmConnections() {
               </p>
             </div>
 
-            {!user ? (
+            {!user && (
               <Link
                 to="/login"
                 className="self-start sm:self-center inline-flex items-center gap-2 bg-[#1D2D35] text-white px-5 py-2.5 text-sm font-semibold hover:bg-[#1A374E] transition whitespace-nowrap"
@@ -99,22 +93,6 @@ export default function WarmConnections() {
                 Create Your Profile
                 <ArrowRight size={15} />
               </Link>
-            ) : (
-              <div className="flex items-center gap-2 shrink-0">
-                <Clock size={15} className="text-[#1E4463]" />
-                <select
-                  value={selectedSlot}
-                  onChange={(e) => setSelectedSlot(e.target.value)}
-                  className="border border-[#88A9C4] bg-[#FAF7F0] px-3 py-2 text-xs font-medium text-[#1D2D35]"
-                  aria-label="Preferred time slot"
-                >
-                  {TIME_SLOTS.map((slot) => (
-                    <option key={slot} value={slot}>
-                      {slot}
-                    </option>
-                  ))}
-                </select>
-              </div>
             )}
           </div>
 
@@ -131,20 +109,9 @@ export default function WarmConnections() {
               elder view; under 45 connects you with elders).
             </p>
           ) : matches.length === 0 ? (
-            <div className="mt-5 bg-[#FAF7F0] border border-[#E5DDD0] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <p className="text-sm text-[#3D484E]">
-                No{" "}
-                {user.isElder ? "younger profiles" : "elder profiles"} yet. Add
-                another profile in My Profile to send a connection request and
-                test chatting.
-              </p>
-              <Link
-                to="/login"
-                className="text-xs font-bold text-[#1E4463] hover:underline whitespace-nowrap"
-              >
-                Open My Profile →
-              </Link>
-            </div>
+            <p className="text-sm text-[#5C6468] mt-5">
+              No other profiles yet.
+            </p>
           ) : (
             <div className="mt-5 divide-y divide-[#88A9C4]/45">
               {matches.map((person) => {
@@ -199,12 +166,12 @@ export default function WarmConnections() {
                             onClick={() => respondToConnection(conn.id, "decline")}
                             className="border border-[#88A9C4] bg-[#FAF7F0] text-[#1D2D35] px-3.5 py-1.5 text-xs font-semibold"
                           >
-                            Decline
+                            Remove
                           </button>
                         </>
                       ) : outgoing ? (
                         <span className="text-xs font-medium text-[#1E4463]">
-                          Request Sent · {conn.preferredTime || selectedSlot}
+                          Request Sent
                         </span>
                       ) : (
                         <button

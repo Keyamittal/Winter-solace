@@ -105,11 +105,6 @@ export default function Navbar() {
               <>
                 <UserCheck size={17} className="text-[#8EC2E6]" />
                 <span>{user.displayName.split(" ")[0]}</span>
-                {activeRole && (
-                  <span className="hidden xl:inline text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#193347] text-[#C4DAE9] border border-[#8FB7D6]/25">
-                    {activeRole.shortLabel}
-                  </span>
-                )}
               </>
             ) : (
               "My Profile"
