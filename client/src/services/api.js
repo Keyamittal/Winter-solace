@@ -195,4 +195,40 @@ export const api = {
       method: "PATCH",
       body: JSON.stringify(payload),
     }),
+  getUsers: async () => {
+    const res = await request("/users");
+    return { ...res, users: Array.isArray(res?.users) ? res.users : [] };
+  },
+  createUser: (payload) =>
+    request("/users", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  updateUser: (id, payload) =>
+    request(`/users/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+  getConnections: async () => {
+    const res = await request("/connections");
+    return {
+      ...res,
+      connections: Array.isArray(res?.connections) ? res.connections : [],
+    };
+  },
+  createConnection: (payload) =>
+    request("/connections", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  respondConnection: (id, action) =>
+    request(`/connections/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ action }),
+    }),
+  sendConnectionMessage: (id, payload) =>
+    request(`/connections/${id}/messages`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
 };

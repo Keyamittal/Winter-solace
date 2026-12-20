@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ROLE_PATHS } from "../data/roles";
 import { AuthContext } from "../hooks/useAuth";
+import { api } from "../services/api";
 
 const ACTIVE_ROLE_KEY = "solace_active_role_v2";
 const ACTIVE_USER_KEY = "solace_active_user_v2";
@@ -49,20 +50,45 @@ export function AuthProvider({ children }) {
     loadJson(CONNECTIONS_KEY, [])
   );
 
+  const persistUsers = useCallback((next) => {
+    setAllUsers(next);
+    saveJson(USERS_KEY, next);
+  }, []);
+
+  const persistConnections = useCallback((next) => {
+    setConnections(next);
+    saveJson(CONNECTIONS_KEY, next);
+  }, []);
+
+  // Sync profiles, connection requests, and chats from AWS DynamoDB
+  const syncFromCloud = useCallback(async () => {
+    try {
+      const [usersRes, connsRes] = await Promise.all([
+        api.getUsers(),
+        api.getConnections(),
+      ]);
+
+      if (Array.isArray(usersRes?.users)) {
+        persistUsers(usersRes.users);
+      }
+      if (Array.isArray(connsRes?.connections)) {
+        persistConnections(connsRes.connections);
+      }
+    } catch {
+      // Keep cached localStorage data when API routes aren't deployed yet or offline
+    }
+  }, [persistUsers, persistConnections]);
+
+  useEffect(() => {
+    syncFromCloud();
+    const timer = setInterval(syncFromCloud, 10000);
+    return () => clearInterval(timer);
+  }, [syncFromCloud]);
+
   const user = allUsers.find((u) => u.id === activeUserId) || null;
   const effectiveRoleKey = activeRoleKey || user?.role || null;
   const activeRole =
     ROLE_PATHS.find((r) => r.key === effectiveRoleKey) || null;
-
-  const persistUsers = (next) => {
-    setAllUsers(next);
-    saveJson(USERS_KEY, next);
-  };
-
-  const persistConnections = (next) => {
-    setConnections(next);
-    saveJson(CONNECTIONS_KEY, next);
-  };
 
   const selectRole = (roleKey) => {
     const roleObj = ROLE_PATHS.find((r) => r.key === roleKey);
@@ -122,7 +148,7 @@ export function AuthProvider({ children }) {
       createdAt: new Date().toISOString(),
     };
 
-    const nextUsers = [newUser, ...allUsers];
+    const nextUsers = [newUser, ...allUsers.filter((u) => u.id !== newUser.id)];
     persistUsers(nextUsers);
     setActiveUserId(newUser.id);
     setActiveRoleKey(newUser.role);
@@ -132,6 +158,12 @@ export function AuthProvider({ children }) {
     } catch {
       // ignore
     }
+
+    // Persist new profile to DynamoDB for cross-device sync
+    api.createUser(newUser).catch(() => {
+      // keep local copy if offline
+    });
+
     return newUser;
   };
 
@@ -160,28 +192,31 @@ export function AuthProvider({ children }) {
 
   const updateActiveProfile = (patch) => {
     if (!user) return;
-    const nextUsers = allUsers.map((u) => {
-      if (u.id !== user.id) return u;
-      const nextAge =
-        patch.age !== undefined
-          ? patch.age === null || patch.age === ""
-            ? null
-            : Number(patch.age)
-          : u.age;
-      const isElder =
-        typeof patch.isElder === "boolean" ? patch.isElder : u.isElder;
-      return {
-        ...u,
-        ...patch,
-        age: Number.isFinite(nextAge) && nextAge > 0 ? nextAge : null,
-        isElder,
-        generation: isElder ? "elder" : "young",
-        privacySettings: patch.privacySettings
-          ? { ...u.privacySettings, ...patch.privacySettings }
-          : u.privacySettings,
-      };
-    });
+    const nextAge =
+      patch.age !== undefined
+        ? patch.age === null || patch.age === ""
+          ? null
+          : Number(patch.age)
+        : user.age;
+    const isElder =
+      typeof patch.isElder === "boolean" ? patch.isElder : user.isElder;
+    const updatedUser = {
+      ...user,
+      ...patch,
+      age: Number.isFinite(nextAge) && nextAge > 0 ? nextAge : null,
+      isElder,
+      generation: isElder ? "elder" : "young",
+      privacySettings: patch.privacySettings
+        ? { ...user.privacySettings, ...patch.privacySettings }
+        : user.privacySettings,
+    };
+
+    const nextUsers = allUsers.map((u) => (u.id === user.id ? updatedUser : u));
     persistUsers(nextUsers);
+
+    api.updateUser(user.id, updatedUser).catch(() => {
+      // keep local update if offline
+    });
   };
 
   const updatePrivacy = (patch) => {
@@ -216,18 +251,29 @@ export function AuthProvider({ children }) {
       createdAt: new Date().toISOString(),
     };
     persistConnections([newConn, ...connections]);
+
+    api.createConnection(newConn).catch(() => {
+      // keep local copy if offline
+    });
+
     return newConn;
   };
 
   const respondToConnection = (connId, action) => {
-    if (action === "decline") {
+    if (action === "decline" || action === "remove") {
       persistConnections(connections.filter((c) => c.id !== connId));
+      api.respondConnection(connId, "remove").catch(() => {
+        // keep local state if offline
+      });
       return;
     }
     const next = connections.map((c) =>
       c.id === connId ? { ...c, status: "accepted" } : c
     );
     persistConnections(next);
+    api.respondConnection(connId, "accept").catch(() => {
+      // keep local state if offline
+    });
   };
 
   const sendMessage = (connId, text) => {
@@ -244,6 +290,10 @@ export function AuthProvider({ children }) {
       c.id === connId ? { ...c, messages: [...(c.messages || []), msg] } : c
     );
     persistConnections(next);
+
+    api.sendConnectionMessage(connId, msg).catch(() => {
+      // keep local copy if offline
+    });
   };
 
   const signOut = () => {
@@ -276,6 +326,7 @@ export function AuthProvider({ children }) {
         sendConnectionRequest,
         respondToConnection,
         sendMessage,
+        refreshCommunity: syncFromCloud,
         signOut,
       }}
     >

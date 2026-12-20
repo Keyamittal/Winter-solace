@@ -6,6 +6,7 @@ import {
   GetCommand,
   PutCommand,
   UpdateCommand,
+  DeleteCommand,
 } from "@aws-sdk/lib-dynamodb";
 
 const REGION = process.env.AWS_REGION || "ap-south-1";
@@ -15,6 +16,8 @@ const TABLES = {
   matches: process.env.MATCHES_TABLE || "solace-matches",
   tasks: process.env.TASKS_TABLE || "solace-tasks",
   impact: process.env.IMPACT_TABLE || "solace-impact-events",
+  users: process.env.USERS_TABLE || "solace-users",
+  connections: process.env.CONNECTIONS_TABLE || "solace-connections",
 };
 
 const client = new DynamoDBClient({ region: REGION });
@@ -415,12 +418,17 @@ export const handler = async (event) => {
     if ((method === "GET" || method === "POST") && path === "/api/seed") {
       const counts = {};
       for (const [key, tableName] of Object.entries(TABLES)) {
+        const seedItems = SEED_DATA[key];
+        if (!Array.isArray(seedItems) || seedItems.length === 0) {
+          counts[key] = "skipped (no seed data)";
+          continue;
+        }
         const existing = await scanAll(tableName);
         if (existing.length === 0) {
-          for (const item of SEED_DATA[key]) {
+          for (const item of seedItems) {
             await doc.send(new PutCommand({ TableName: tableName, Item: item }));
           }
-          counts[key] = `seeded ${SEED_DATA[key].length}`;
+          counts[key] = `seeded ${seedItems.length}`;
         } else {
           counts[key] = `skipped (${existing.length} already present)`;
         }
@@ -888,6 +896,190 @@ export const handler = async (event) => {
       task.updatedAt = now;
       await doc.send(new PutCommand({ TableName: TABLES.tasks, Item: task }));
       return respond(200, { task });
+    }
+
+    // Users (cross-device profiles)
+    if (method === "GET" && path === "/api/users") {
+      const users = await scanAll(TABLES.users);
+      return respond(200, { users });
+    }
+
+    if (method === "POST" && path === "/api/users") {
+      const displayName = String(body.displayName || "").trim();
+      if (!displayName) {
+        return respond(400, { error: "displayName is required" });
+      }
+      const now = new Date().toISOString();
+      const isElder = Boolean(body.isElder);
+      const numericAge = Number(body.age);
+      const user = {
+        id:
+          body.id && String(body.id).startsWith("usr_")
+            ? String(body.id)
+            : createId("usr"),
+        displayName,
+        age: Number.isFinite(numericAge) && numericAge > 0 ? numericAge : null,
+        isElder,
+        generation: isElder ? "elder" : "young",
+        role: isElder ? "elder" : body.role || "donor",
+        roleLabel:
+          body.roleLabel || (isElder ? "Elder / Alone" : "Give Warmth"),
+        homePath: body.homePath || (isElder ? "/elder" : "/share"),
+        generalArea: String(body.generalArea || "North Ward").trim(),
+        language: String(body.language || "English").trim(),
+        bio: String(body.bio || "").trim(),
+        privacySettings: body.privacySettings || {
+          allowPhoto: false,
+          allowPublicStory: false,
+          notificationsEnabled: true,
+        },
+        createdAt: body.createdAt || now,
+        updatedAt: now,
+      };
+      await doc.send(new PutCommand({ TableName: TABLES.users, Item: user }));
+      return respond(201, { user });
+    }
+
+    const userMatch = path.match(/^\/api\/users\/([^/]+)$/);
+    if (method === "PATCH" && userMatch) {
+      const userId = userMatch[1];
+      const existingRes = await doc.send(
+        new GetCommand({ TableName: TABLES.users, Key: { id: userId } })
+      );
+      const existing = existingRes.Item;
+      if (!existing) return respond(404, { error: "User not found" });
+
+      const nextAge =
+        body.age !== undefined
+          ? body.age === null || body.age === ""
+            ? null
+            : Number(body.age)
+          : existing.age;
+      const isElder =
+        typeof body.isElder === "boolean" ? body.isElder : existing.isElder;
+
+      const updated = {
+        ...existing,
+        ...body,
+        id: userId,
+        age: Number.isFinite(nextAge) && nextAge > 0 ? nextAge : null,
+        isElder,
+        generation: isElder ? "elder" : "young",
+        privacySettings: body.privacySettings
+          ? { ...(existing.privacySettings || {}), ...body.privacySettings }
+          : existing.privacySettings,
+        updatedAt: new Date().toISOString(),
+      };
+      await doc.send(new PutCommand({ TableName: TABLES.users, Item: updated }));
+      return respond(200, { user: updated });
+    }
+
+    // Connections & In-App Chat (cross-device)
+    if (method === "GET" && path === "/api/connections") {
+      const connections = await scanAll(TABLES.connections);
+      return respond(200, { connections });
+    }
+
+    if (method === "POST" && path === "/api/connections") {
+      const fromId = String(body.fromId || "").trim();
+      const toId = String(body.toId || "").trim();
+      if (!fromId || !toId || fromId === toId) {
+        return respond(400, { error: "Valid fromId and toId are required" });
+      }
+
+      const existingAll = await scanAll(TABLES.connections);
+      const duplicate = existingAll.find(
+        (c) =>
+          (c.fromId === fromId && c.toId === toId) ||
+          (c.fromId === toId && c.toId === fromId)
+      );
+      if (duplicate) {
+        return respond(200, { connection: duplicate });
+      }
+
+      const connection = {
+        id:
+          body.id && String(body.id).startsWith("conn_")
+            ? String(body.id)
+            : createId("conn"),
+        fromId,
+        toId,
+        preferredTime: String(body.preferredTime || "").trim(),
+        status: "pending",
+        messages: [],
+        createdAt: new Date().toISOString(),
+      };
+      await doc.send(
+        new PutCommand({ TableName: TABLES.connections, Item: connection })
+      );
+      return respond(201, { connection });
+    }
+
+    const connMatch = path.match(/^\/api\/connections\/([^/]+)$/);
+    if (method === "PATCH" && connMatch) {
+      const connId = connMatch[1];
+      const action = body.action;
+      if (action === "decline" || action === "remove") {
+        await doc.send(
+          new DeleteCommand({
+            TableName: TABLES.connections,
+            Key: { id: connId },
+          })
+        );
+        return respond(200, { ok: true, removed: true, id: connId });
+      }
+
+      if (action === "accept") {
+        const res = await doc.send(
+          new UpdateCommand({
+            TableName: TABLES.connections,
+            Key: { id: connId },
+            UpdateExpression: "SET #st = :s",
+            ExpressionAttributeNames: { "#st": "status" },
+            ExpressionAttributeValues: { ":s": "accepted" },
+            ReturnValues: "ALL_NEW",
+          })
+        );
+        return respond(200, { connection: res.Attributes });
+      }
+
+      return respond(400, { error: "action must be accept or remove" });
+    }
+
+    const msgMatch = path.match(/^\/api\/connections\/([^/]+)\/messages$/);
+    if (method === "POST" && msgMatch) {
+      const connId = msgMatch[1];
+      const text = String(body.text || "").trim();
+      const senderId = String(body.senderId || "").trim();
+      if (!text || !senderId) {
+        return respond(400, { error: "senderId and text are required" });
+      }
+
+      const existingRes = await doc.send(
+        new GetCommand({ TableName: TABLES.connections, Key: { id: connId } })
+      );
+      const conn = existingRes.Item;
+      if (!conn) return respond(404, { error: "Connection not found" });
+
+      const message = {
+        id:
+          body.id && String(body.id).startsWith("msg_")
+            ? String(body.id)
+            : createId("msg"),
+        senderId,
+        senderName: String(body.senderName || "").trim(),
+        text,
+        createdAt: new Date().toISOString(),
+      };
+      const messages = [
+        ...(Array.isArray(conn.messages) ? conn.messages : []),
+        message,
+      ];
+      const updated = { ...conn, messages };
+      await doc.send(
+        new PutCommand({ TableName: TABLES.connections, Item: updated })
+      );
+      return respond(201, { message, connection: updated });
     }
 
     return respond(404, { error: "Route not found", method, path });
