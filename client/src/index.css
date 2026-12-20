@@ -197,6 +197,28 @@ main img:hover {
   }
 }
 
+.snowflake-crystal {
+  position: absolute;
+  top: -24px;
+  animation-name: solace-crystal-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+  filter: drop-shadow(0 0 4px rgba(226, 240, 255, 0.45));
+}
+
+@keyframes solace-crystal-fall {
+  0% {
+    transform: translate3d(0, -24px, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(var(--snow-drift, 20px), 52vh, 0) rotate(120deg);
+  }
+  100% {
+    transform: translate3d(calc(var(--snow-drift, 20px) * -0.45), 106vh, 0) rotate(240deg);
+  }
+}
+
 /* Warm fairy-light twinkle for Christmas Tree of Kindness & winter garland */
 .tree-fairy-light {
   animation: solace-twinkle 2.8s ease-in-out infinite alternate;
