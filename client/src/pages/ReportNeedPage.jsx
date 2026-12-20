@@ -123,7 +123,7 @@ export default function ReportNeedPage() {
         requestKind: "lookout",
         personSituation: selectedType.label,
         reportedBy: user?.displayName || "Kind Neighbour",
-        requesterId: user?.id || "usr_lookout_1",
+        requesterId: user.id,
         description:
           form.description.trim() || `${selectedType.label} spotted in ${form.generalArea}`,
       });
@@ -140,7 +140,10 @@ export default function ReportNeedPage() {
   };
 
   const lookoutReports = requests.filter(
-    (r) => r.requestKind === "lookout" || r.status === "Open"
+    (r) =>
+      r.isDemo !== true &&
+      !String(r.id || "").startsWith("req_demo_") &&
+      (r.requestKind === "lookout" || r.status === "Open")
   );
 
   return (

@@ -40,7 +40,12 @@ export default function ShareWarmthPage() {
     greetingMessage: "",
   });
 
-  // Load donations and open requests from AWS
+  const isRealItem = (item, prefix) =>
+    Boolean(item) &&
+    item.isDemo !== true &&
+    !(prefix && String(item.id || "").startsWith(prefix));
+
+  // Load donations and open requests from AWS (real live data only)
   const loadData = async () => {
     try {
       setError("");
@@ -51,12 +56,14 @@ export default function ShareWarmthPage() {
       ]);
 
       setDonations(
-        Array.isArray(donRes?.donations) ? donRes.donations : []
+        (Array.isArray(donRes?.donations) ? donRes.donations : []).filter((d) =>
+          isRealItem(d, "don_demo_")
+        )
       );
 
       setOpenRequests(
         (Array.isArray(reqRes?.requests) ? reqRes.requests : []).filter(
-          (r) => r.status === "Open"
+          (r) => isRealItem(r, "req_demo_") && r.status === "Open"
         )
       );
     } catch (err) {
@@ -78,12 +85,14 @@ export default function ShareWarmthPage() {
         if (!active) return;
 
         setDonations(
-          Array.isArray(donRes?.donations) ? donRes.donations : []
+          (Array.isArray(donRes?.donations) ? donRes.donations : []).filter((d) =>
+            isRealItem(d, "don_demo_")
+          )
         );
 
         setOpenRequests(
           (Array.isArray(reqRes?.requests) ? reqRes.requests : []).filter(
-            (r) => r.status === "Open"
+            (r) => isRealItem(r, "req_demo_") && r.status === "Open"
           )
         );
       } catch (err) {

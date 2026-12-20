@@ -111,8 +111,32 @@ function normalizeImpact(res) {
   };
 }
 
+function isRealRecord(item) {
+  if (!item || typeof item !== "object") return false;
+  if (item.isDemo === true) return false;
+  const id = String(item.id || "");
+  if (id.includes("_demo_") || id.startsWith("imp_demo_")) return false;
+  return true;
+}
+
 export const api = {
-  getImpact: async () => normalizeImpact(await request("/impact")),
+  getImpact: async () => {
+    const res = normalizeImpact(await request("/impact"));
+    const realOrnaments = (res.ornaments || []).filter(isRealRecord);
+    return {
+      ...res,
+      ornaments: realOrnaments,
+      metrics: {
+        giftsDelivered: realOrnaments.filter((e) => e.eventType === "gift_delivered").length,
+        requestsFulfilled: realOrnaments.filter((e) => e.eventType === "request_fulfilled").length,
+        volunteerTasksCompleted: realOrnaments.filter(
+          (e) => e.eventType === "volunteer_task_completed"
+        ).length,
+        connectionsFormed: res.metrics?.connectionsFormed ?? 0,
+        totalVerifiedActs: realOrnaments.length,
+      },
+    };
+  },
   getDonations: async () => {
     const res = await request("/donations");
     const list = Array.isArray(res?.donations)
@@ -120,7 +144,7 @@ export const api = {
       : Array.isArray(res)
         ? res
         : [];
-    return { ...res, donations: list.map(normalizeDonation) };
+    return { ...res, donations: list.map(normalizeDonation).filter(isRealRecord) };
   },
   createDonation: async (payload) => {
     const res = await request("/donations", {
@@ -136,7 +160,7 @@ export const api = {
       : Array.isArray(res)
         ? res
         : [];
-    return { ...res, requests: list.map(normalizeRequest) };
+    return { ...res, requests: list.map(normalizeRequest).filter(isRealRecord) };
   },
   createRequest: async (payload) => {
     const res = await request("/requests", {
@@ -152,7 +176,17 @@ export const api = {
       : Array.isArray(res)
         ? res
         : [];
-    return { ...res, matches: list.map(normalizeMatch) };
+    return {
+      ...res,
+      matches: list
+        .map(normalizeMatch)
+        .filter(
+          (m) =>
+            isRealRecord(m) &&
+            isRealRecord(m.donation) &&
+            isRealRecord(m.request)
+        ),
+    };
   },
   reviewMatch: (id, reviewStatus) =>
     request(`/matches/${id}/review`, {
@@ -166,7 +200,12 @@ export const api = {
       : Array.isArray(res)
         ? res
         : [];
-    return { ...res, tasks: list.map(normalizeTask) };
+    return {
+      ...res,
+      tasks: list
+        .map(normalizeTask)
+        .filter((t) => isRealRecord(t) && t.volunteerName !== "Rohan Verma"),
+    };
   },
   updateTask: (id, payload) =>
     request(`/tasks/${id}`, {

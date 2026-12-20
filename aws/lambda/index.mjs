@@ -799,6 +799,14 @@ export const handler = async (event) => {
           greetingMessage: donation?.greetingMessage || "",
           supportCategory: request?.supportCategory || "Person / Household",
           urgency: request?.urgency || "Standard",
+          quantity: request?.quantity || donation?.quantity || 1,
+          donorName: donation?.donorName || "",
+          pickupArea: donation?.generalArea || task.generalArea || "",
+          deliveryArea: request?.generalArea || task.generalArea || "",
+          pickupAddress: donation?.pickupAddress || "",
+          deliveryAddress: request?.deliveryAddress || "",
+          donationDescription: donation?.description || "",
+          requestDescription: request?.description || "",
         };
       });
 
