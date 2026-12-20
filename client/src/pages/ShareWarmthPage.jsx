@@ -36,14 +36,36 @@ export default function ShareWarmthPage() {
     quantity: 2,
     condition: "New",
     generalArea: "North Ward",
+    pickupAddress: "",
+    donorPhone: "",
     giftWrap: true,
     greetingMessage: "",
   });
+  const [checkInDetails, setCheckInDetails] = useState({});
+  const [checkInBusyId, setCheckInBusyId] = useState(null);
 
   const isRealItem = (item, prefix) =>
     Boolean(item) &&
     item.isDemo !== true &&
     !(prefix && String(item.id || "").startsWith(prefix));
+
+  const isCheckInCall = (req) =>
+    String(req?.itemCategory || req?.category || "").toLowerCase() ===
+    "helper check-in call";
+
+  const isVisibleCommunityNeed = (r) => {
+    if (!isRealItem(r, "req_demo_")) return false;
+    if (r.status === "Open") return true;
+    if (
+      isCheckInCall(r) &&
+      r.status === "In Progress" &&
+      user?.id &&
+      r.helperId === user.id
+    ) {
+      return true;
+    }
+    return false;
+  };
 
   // Load donations and open requests from AWS (real live data only)
   const loadData = async () => {
@@ -63,7 +85,7 @@ export default function ShareWarmthPage() {
 
       setOpenRequests(
         (Array.isArray(reqRes?.requests) ? reqRes.requests : []).filter(
-          (r) => isRealItem(r, "req_demo_") && r.status === "Open"
+          isVisibleCommunityNeed
         )
       );
     } catch (err) {
@@ -92,7 +114,7 @@ export default function ShareWarmthPage() {
 
         setOpenRequests(
           (Array.isArray(reqRes?.requests) ? reqRes.requests : []).filter(
-            (r) => isRealItem(r, "req_demo_") && r.status === "Open"
+            isVisibleCommunityNeed
           )
         );
       } catch (err) {
@@ -110,7 +132,66 @@ export default function ShareWarmthPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [user?.id]);
+
+  const handleAcceptCheckIn = async (req) => {
+    if (!user) {
+      setError("Please sign in first to check in on a neighbour.");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    setCheckInBusyId(req.id);
+    setError("");
+    setFeedback("");
+    try {
+      const res = await api.checkInRequest(req.id, {
+        action: "accept",
+        helperId: user.id,
+        helperName: user.displayName,
+      });
+      if (res?.request) {
+        setCheckInDetails((prev) => ({
+          ...prev,
+          [req.id]: res.request,
+        }));
+      }
+      setFeedback(
+        "Thank you for stepping in! Their private contact details are now shown below so you can call and check on them."
+      );
+      await loadData();
+    } catch (err) {
+      setError(err.message || "Could not accept this check-in call.");
+    } finally {
+      setCheckInBusyId(null);
+    }
+  };
+
+  const handleCompleteCheckIn = async (req) => {
+    if (!user) return;
+    setCheckInBusyId(req.id);
+    setError("");
+    setFeedback("");
+    try {
+      await api.checkInRequest(req.id, {
+        action: "complete",
+        helperId: user.id,
+        helperName: user.displayName,
+      });
+      setCheckInDetails((prev) => {
+        const next = { ...prev };
+        delete next[req.id];
+        return next;
+      });
+      setFeedback(
+        "Thank you for checking in! This act of kindness is now verified and lights up the Christmas tree."
+      );
+      await loadData();
+    } catch (err) {
+      setError(err.message || "Could not complete this check-in call.");
+    } finally {
+      setCheckInBusyId(null);
+    }
+  };
 
   // Prefill donation form from a community request
   const prefillForRequest = (req) => {
@@ -356,7 +437,7 @@ export default function ShareWarmthPage() {
 
             <div>
               <label className="block text-sm font-semibold text-[#1D2D35] mb-2">
-                Your neighbourhood (never your street address)
+                Your neighbourhood / area
               </label>
 
               <input
@@ -366,9 +447,49 @@ export default function ShareWarmthPage() {
                 onChange={(e) =>
                   setForm({ ...form, generalArea: e.target.value })
                 }
-                placeholder="For example: North Ward"
+                placeholder="For example: North Ward, Sirsa"
                 className="w-full rounded-xl border border-[#D8CFC2] bg-[#FAF7F0] px-4 py-3.5 text-base text-[#1D2D35]"
               />
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-[#1D2D35] mb-2">
+                Full pickup address
+              </label>
+
+              <input
+                required
+                type="text"
+                value={form.pickupAddress}
+                onChange={(e) =>
+                  setForm({ ...form, pickupAddress: e.target.value })
+                }
+                placeholder="House/flat number, street, landmark"
+                className="w-full rounded-xl border border-[#D8CFC2] bg-[#FAF7F0] px-4 py-3.5 text-base text-[#1D2D35]"
+              />
+              <p className="text-xs text-[#4A6275] mt-1">
+                Only shown to the volunteer who accepts your pickup.
+              </p>
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-[#1D2D35] mb-2">
+                Your phone number
+              </label>
+
+              <input
+                required
+                type="tel"
+                value={form.donorPhone}
+                onChange={(e) =>
+                  setForm({ ...form, donorPhone: e.target.value })
+                }
+                placeholder="For example: +91 98765 43210"
+                className="w-full rounded-xl border border-[#D8CFC2] bg-[#FAF7F0] px-4 py-3.5 text-base text-[#1D2D35]"
+              />
+              <p className="text-xs text-[#4A6275] mt-1">
+                Shared only with the assigned volunteer so they can call during pickup.
+              </p>
             </div>
 
             <div className="rounded-2xl bg-[#F3ECE1] border border-[#E5DDD0] p-4 space-y-3">
@@ -495,37 +616,101 @@ export default function ShareWarmthPage() {
                 </div>
 
                 <div className="divide-y divide-[#4F6E88]/35">
-                  {openRequests.slice(0, 3).map((req) => (
-                    <div
-                      key={req.id || req.requestId}
-                      className="py-3.5 first:pt-1 last:pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                    >
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                          <h3 className="font-semibold text-base text-[#1D2D35]">
-                            {req.itemCategory || req.category} (Need {req.quantity})
-                          </h3>
+                  {openRequests.slice(0, 5).map((req) => {
+                    const isCall = isCheckInCall(req);
+                    const unlocked = checkInDetails[req.id];
+                    const acceptedByMe =
+                      isCall &&
+                      (Boolean(unlocked) ||
+                        (req.status === "In Progress" &&
+                          user?.id &&
+                          req.helperId === user.id));
+                    const contactPhone = unlocked?.contactPhone || "";
 
-                          <span className="text-xs font-medium text-[#2A5476]">
-                            · {req.urgency || "Community Need"} ·{" "}
-                            {req.generalArea || req.location || "Neighbourhood"}
-                          </span>
+                    return (
+                      <div
+                        key={req.id || req.requestId}
+                        className="py-3.5 first:pt-1 last:pb-1 space-y-2"
+                      >
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                              <h3 className="font-semibold text-base text-[#1D2D35]">
+                                {isCall
+                                  ? req.itemCategory || req.category
+                                  : `${req.itemCategory || req.category} (Need ${req.quantity})`}
+                              </h3>
+
+                              <span className="text-xs font-medium text-[#2A5476]">
+                                · {req.urgency || "Community Need"} ·{" "}
+                                {req.generalArea || req.location || "Neighbourhood"}
+                              </span>
+                            </div>
+
+                            <p className="text-sm text-[#3D484E] mt-0.5">
+                              {req.description}
+                            </p>
+                          </div>
+
+                          {isCall ? (
+                            acceptedByMe ? (
+                              <button
+                                type="button"
+                                disabled={checkInBusyId === req.id}
+                                onClick={() => handleCompleteCheckIn(req)}
+                                className="self-start sm:self-center text-xs font-semibold bg-[#4A6B57] text-white px-4 py-2 rounded-full hover:opacity-90 transition shrink-0 cursor-pointer disabled:opacity-60"
+                              >
+                                {checkInBusyId === req.id
+                                  ? "Saving..."
+                                  : "I Checked In"}
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                disabled={checkInBusyId === req.id}
+                                onClick={() => handleAcceptCheckIn(req)}
+                                className="self-start sm:self-center text-xs font-semibold bg-[#1B3B54] text-white px-4 py-2 rounded-full hover:bg-[#132A3C] transition shrink-0 cursor-pointer disabled:opacity-60"
+                              >
+                                {checkInBusyId === req.id
+                                  ? "Opening..."
+                                  : "Check In"}
+                              </button>
+                            )
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => prefillForRequest(req)}
+                              className="self-start sm:self-center text-xs font-semibold bg-[#1B3B54] text-white px-4 py-2 rounded-full hover:bg-[#132A3C] transition shrink-0 cursor-pointer"
+                            >
+                              Donate
+                            </button>
+                          )}
                         </div>
 
-                        <p className="text-sm text-[#3D484E] mt-0.5 line-clamp-1">
-                          {req.description}
-                        </p>
+                        {acceptedByMe && (
+                          <div className="border-l-2 border-[#1B3B54] pl-3 py-1 text-sm text-[#1D2D35]">
+                            {contactPhone ? (
+                              <p className="font-medium">
+                                Call to check in:{" "}
+                                <a
+                                  href={`tel:${contactPhone}`}
+                                  className="text-[#1B3B54] font-semibold underline hover:text-[#0B2031]"
+                                >
+                                  {contactPhone}
+                                </a>
+                              </p>
+                            ) : (
+                              <p className="text-xs text-[#3D484E]">
+                                No phone number was saved on this older request. Once
+                                you have checked in, click &quot;I Checked In&quot; to mark
+                                it complete.
+                              </p>
+                            )}
+                          </div>
+                        )}
                       </div>
-
-                      <button
-                        type="button"
-                        onClick={() => prefillForRequest(req)}
-                        className="self-start sm:self-center text-xs font-semibold bg-[#1B3B54] text-white px-4 py-2 rounded-full hover:bg-[#132A3C] transition shrink-0 cursor-pointer"
-                      >
-                        Donate
-                      </button>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </section>
             )}

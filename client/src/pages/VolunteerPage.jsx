@@ -235,7 +235,18 @@ export default function VolunteerPage() {
                               </p>
                               {task.pickupAddress && (
                                 <p className="text-xs text-[#3D484E]">
-                                  {task.pickupAddress}
+                                  Address: {task.pickupAddress}
+                                </p>
+                              )}
+                              {task.donorPhone && (
+                                <p className="text-xs text-[#1B3B54] font-medium">
+                                  Phone:{" "}
+                                  <a
+                                    href={`tel:${task.donorPhone}`}
+                                    className="underline hover:text-[#0B2031]"
+                                  >
+                                    {task.donorPhone}
+                                  </a>
                                 </p>
                               )}
                               {task.donationDescription && (
@@ -254,7 +265,18 @@ export default function VolunteerPage() {
                               </p>
                               {task.deliveryAddress && (
                                 <p className="text-xs text-[#3D484E]">
-                                  {task.deliveryAddress}
+                                  Address: {task.deliveryAddress}
+                                </p>
+                              )}
+                              {task.recipientPhone && (
+                                <p className="text-xs text-[#1B3B54] font-medium">
+                                  Phone:{" "}
+                                  <a
+                                    href={`tel:${task.recipientPhone}`}
+                                    className="underline hover:text-[#0B2031]"
+                                  >
+                                    {task.recipientPhone}
+                                  </a>
                                 </p>
                               )}
                               {task.requestDescription && (

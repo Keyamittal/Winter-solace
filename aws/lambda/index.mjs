@@ -53,8 +53,11 @@ function createId(prefix) {
 
 function stripPrivateFields(request) {
   if (!request) return null;
-  const { safeContactMethod: _omit, ...rest } = request;
-  return rest;
+  const { safeContactMethod: _omit, contactPhone, ...rest } = request;
+  return {
+    ...rest,
+    hasPhone: Boolean(contactPhone),
+  };
 }
 
 function normalizeUsername(raw) {
@@ -492,6 +495,8 @@ export const handler = async (event) => {
         quantity,
         condition,
         generalArea,
+        pickupAddress,
+        donorPhone,
         giftWrap,
         greetingMessage,
         donorId,
@@ -514,6 +519,8 @@ export const handler = async (event) => {
         quantity: Math.max(1, Number(quantity) || 1),
         condition: condition || "Gently Used — Clean",
         generalArea: String(generalArea).trim(),
+        pickupAddress: String(pickupAddress || "").trim(),
+        donorPhone: String(donorPhone || "").trim(),
         giftWrap: Boolean(giftWrap),
         greetingMessage: String(greetingMessage || "").trim(),
         status: "Available",
@@ -568,6 +575,7 @@ export const handler = async (event) => {
         urgency,
         generalArea,
         safeContactMethod,
+        contactPhone,
         consentGiven,
         beSomeonesSanta,
         requesterId,
@@ -604,6 +612,7 @@ export const handler = async (event) => {
         urgency: urgency || "Standard",
         generalArea: String(generalArea).trim(),
         safeContactMethod: String(safeContactMethod || "Coordinator Relay").trim(),
+        contactPhone: String(contactPhone || "").trim(),
         consentGiven: true,
         beSomeonesSanta: Boolean(beSomeonesSanta),
         status: "Open",
@@ -781,6 +790,71 @@ export const handler = async (event) => {
       return respond(200, { match });
     }
 
+    // Helper Check-In Call accept & complete (reveals contactPhone only to accepting helper)
+    const checkInMatch = path.match(/^\/api\/requests\/([^/]+)\/checkin$/);
+    if (method === "PATCH" && checkInMatch) {
+      const requestId = checkInMatch[1];
+      const reqRes = await doc.send(
+        new GetCommand({ TableName: TABLES.requests, Key: { id: requestId } })
+      );
+      const reqItem = reqRes.Item;
+      if (!reqItem) return respond(404, { error: "Request not found" });
+
+      const action = String(body.action || "").trim();
+      const helperId = String(body.helperId || "").trim();
+      const helperName = String(body.helperName || "SOLACE Helper").trim();
+      const now = new Date().toISOString();
+
+      if (action === "accept") {
+        const updated = {
+          ...reqItem,
+          status: "In Progress",
+          helperId: helperId || reqItem.helperId || null,
+          helperName,
+          updatedAt: now,
+        };
+        await doc.send(new PutCommand({ TableName: TABLES.requests, Item: updated }));
+        return respond(200, {
+          request: {
+            ...updated,
+            hasPhone: Boolean(updated.contactPhone),
+          },
+        });
+      }
+
+      if (action === "complete") {
+        const updated = {
+          ...reqItem,
+          status: "Fulfilled",
+          helperId: helperId || reqItem.helperId || null,
+          helperName: helperName || reqItem.helperName || "SOLACE Helper",
+          completedAt: now,
+          updatedAt: now,
+        };
+        await doc.send(new PutCommand({ TableName: TABLES.requests, Item: updated }));
+
+        await doc.send(
+          new PutCommand({
+            TableName: TABLES.impact,
+            Item: {
+              id: createId("imp"),
+              eventType: "request_fulfilled",
+              linkedId: requestId,
+              label: `Friendly check-in call completed by ${updated.helperName}`,
+              verified: true,
+              createdAt: now,
+            },
+          })
+        );
+
+        return respond(200, {
+          request: stripPrivateFields(updated),
+        });
+      }
+
+      return respond(400, { error: "action must be accept or complete" });
+    }
+
     // Volunteer Tasks
     if (method === "GET" && path === "/api/tasks") {
       const [tasks, donations, requests] = await Promise.all([
@@ -801,10 +875,12 @@ export const handler = async (event) => {
           urgency: request?.urgency || "Standard",
           quantity: request?.quantity || donation?.quantity || 1,
           donorName: donation?.donorName || "",
+          donorPhone: donation?.donorPhone || "",
           pickupArea: donation?.generalArea || task.generalArea || "",
           deliveryArea: request?.generalArea || task.generalArea || "",
           pickupAddress: donation?.pickupAddress || "",
           deliveryAddress: request?.deliveryAddress || "",
+          recipientPhone: request?.contactPhone || "",
           donationDescription: donation?.description || "",
           requestDescription: request?.description || "",
         };

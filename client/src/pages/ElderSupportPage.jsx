@@ -95,6 +95,7 @@ export default function ElderSupportPage() {
     topic: "Share a Winter Recipe",
     language: "Hindi & English",
     generalArea: "North Ward",
+    contactPhone: "",
     note: "",
   });
 
@@ -202,6 +203,7 @@ export default function ElderSupportPage() {
         urgency: "Standard",
         generalArea: callForm.generalArea || "North Ward",
         safeContactMethod: "Gentle Phone Call from Helper",
+        contactPhone: callForm.contactPhone.trim(),
         consentGiven: true,
         beSomeonesSanta: false,
         requestKind: "elder",
@@ -212,7 +214,7 @@ export default function ElderSupportPage() {
       setFeedback(
         `Your call request (${callForm.slot} · ${callForm.topic}) has been saved safely.`
       );
-      setCallForm((prev) => ({ ...prev, note: "" }));
+      setCallForm((prev) => ({ ...prev, note: "", contactPhone: "" }));
       const reqRes = await api.getRequests();
       setRequests(reqRes.requests || []);
     } catch (err) {
@@ -672,7 +674,30 @@ export default function ElderSupportPage() {
                           className="w-full border border-[#88A9C4] bg-white px-3 py-2.5 text-sm text-[#1D2D35]"
                         />
                       </div>
+                      <div>
+                        <label className="block text-xs font-bold text-[#5C6468] mb-1">
+                          Phone Number (Private)
+                        </label>
+                        <input
+                          required
+                          type="tel"
+                          value={callForm.contactPhone}
+                          onChange={(e) =>
+                            setCallForm({
+                              ...callForm,
+                              contactPhone: e.target.value,
+                            })
+                          }
+                          placeholder="+91 98765 43210"
+                          className="w-full border border-[#88A9C4] bg-white px-3 py-2.5 text-sm text-[#1D2D35]"
+                        />
+                      </div>
                     </div>
+
+                    <p className="text-xs text-[#4A6275]">
+                      Your phone number is never shown publicly — it is only
+                      revealed to the helper who agrees to check in on you.
+                    </p>
 
                     <div className="flex flex-col sm:flex-row gap-3">
                       <input

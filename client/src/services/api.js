@@ -169,6 +169,11 @@ export const api = {
     });
     return res?.request ? { ...res, request: normalizeRequest(res.request) } : res;
   },
+  checkInRequest: (id, payload) =>
+    request(`/requests/${id}/checkin`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
   getMatches: async () => {
     const res = await request("/matches");
     const list = Array.isArray(res?.matches)
