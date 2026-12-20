@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { useEffect } from "react";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import Snowfall from "./components/common/Snowfall";
 import WinterScene from "./components/common/WinterScene";
@@ -11,6 +12,16 @@ import VolunteerPage from "./pages/VolunteerPage";
 import ImpactPage from "./pages/ImpactPage";
 import LoginPage from "./pages/LoginPage";
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname]);
+
+  return null;
+}
+
 function App() {
   return (
     <AuthProvider>
@@ -18,6 +29,7 @@ function App() {
       <Snowfall />
       <div className="relative z-10">
         <BrowserRouter>
+          <ScrollToTop />
           <Routes>
             <Route path="/" element={<LandingPage />} />
             <Route path="/elder" element={<ElderSupportPage />} />

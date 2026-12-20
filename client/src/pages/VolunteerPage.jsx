@@ -97,7 +97,7 @@ export default function VolunteerPage() {
               </p>
             </div>
 
-            <div className="sm:w-[640px] h-80 sm:h-[500px] shrink-0 relative">
+            <div className="sm:w-[380px] h-96 sm:h-[500px] shrink-0 relative">
               <img
                 src="/images/volunteer-care.jpg"
                 alt="Volunteers organizing care packages for community delivery"

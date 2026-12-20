@@ -148,6 +148,7 @@ export default function LoginPage() {
       bio: "",
     });
     setTab("connections");
+    navigate("/");
   };
 
   const handleSaveProfile = (e) => {
@@ -245,7 +246,10 @@ export default function LoginPage() {
                       <button
                         key={u.id}
                         type="button"
-                        onClick={() => switchUser(u.id)}
+                        onClick={() => {
+                          switchUser(u.id);
+                          navigate("/");
+                        }}
                         className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[#B4CADE]/40 transition"
                       >
                         <div className="flex items-center gap-3 min-w-0">

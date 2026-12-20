@@ -106,7 +106,7 @@ export default function RequestHelpPage() {
               </p>
             </div>
 
-            <div className="sm:w-[640px] h-80 sm:h-[500px] shrink-0 relative">
+            <div className="sm:w-[380px] h-96 sm:h-[500px] shrink-0 relative">
               <img
                 src="/images/winter-scarf-snow.jpg"
                 alt="Person wrapping a warm wool scarf around themselves in winter snow"
